@@ -2,8 +2,8 @@
 
 Master documentation of every writeup in this directory.
 
-**Totals:** 51 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
-5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 16 Mārtiņa-CTF 2026 (all solved;
+**Totals:** 52 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
+5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 17 Mārtiņa-CTF 2026 (all solved;
 two SAFCTF flag values were not preserved and one TVX challenge is also
 documented in progress).
 
@@ -40,6 +40,10 @@ Full event index with per-challenge writeups:
 | 14 | The Seer (I) | Forensics (USB HID) | `MCTF26{m4RT1N5_kn0w5_Wh4t_y0u_wr0T3}` | [MCTF-2026/the-seer-i](MCTF-2026/the-seer-i/writeup.md) |
 | 15 | The Fortune Teller (I) | Reversing (binary patching) | `MCTF26{tH4t_w4s_4actU4lLy_v3rY_s1mpl3}` | [MCTF-2026/the-fortune-teller-i](MCTF-2026/the-fortune-teller-i/writeup.md) |
 | 16 | The Fishy Board | Stego (chess AI oracle) | `MCTF26{S0M3_CH3K3R5}` | [MCTF-2026/the-fishy-board](MCTF-2026/the-fishy-board/writeup.md) |
+| 17 | The Mind's Eye | Forensics (USB HID mouse) | `MCTF26{m4rt1nn1A_s33r_4g3NCy}` | [MCTF-2026/the-minds-eye](MCTF-2026/the-minds-eye/writeup.md) |
+| 18 | The Bouquet | Crypto (VeraCrypt hidden volume) | — | [MCTF-2026/the-bouquet](MCTF-2026/the-bouquet/writeup.md) |
+| 19 | The Card | Forensics / stego (pixelated sign in image) | — | [MCTF-2026/the-card](MCTF-2026/the-card/writeup.md) |
+| 20 | Web recon | Web (recon) | — | [MCTF-2026/the-web-recon](MCTF-2026/the-web-recon/writeup.md) |
 
 ---
 
@@ -315,6 +319,7 @@ MCTF26{tH3_s34rCh_h45_p41D_0ff}
 MCTF26{m4RT1N5_kn0w5_Wh4t_y0u_wr0T3}
 MCTF26{tH4t_w4s_4actU4lLy_v3rY_s1mpl3}
 MCTF26{S0M3_CH3K3R5}
+MCTF26{m4rt1nn1A_s33r_4g3NCy}
 ```
 
 **Newly consolidated SAFCTF flags:**
@@ -331,7 +336,9 @@ safctf{dadb56ae-eede-422e-87cb-744462cdfda0}  (intermediate; scoreboard rejected
 
 Eleven writeups were imported from a separately maintained MCTF collection,
 four more were reconstructed from confirmed session artifacts, and one (The
-Fishy Board) was solved and CTFd-verified in a later session. Other solves
+Fishy Board) was solved and CTFd-verified in a later session; one more (The
+Mind's Eye) was solved from a USB HID mouse capture and CTFd-confirmed in a
+further session. Other solves
 (A Mere Cantrip, The Demon, The Blob, The Kernel and several intro tasks) had no
 recoverable final writeup and are intentionally not indexed. Recurring themes:
 layered encodings and weak key handling in crypto, client-controlled
