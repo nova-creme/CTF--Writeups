@@ -2,8 +2,8 @@
 
 Master documentation of every writeup in this directory.
 
-**Totals:** 57 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
-5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 22 Mārtiņa-CTF 2026 (all solved;
+**Totals:** 61 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
+5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 26 Mārtiņa-CTF 2026 (all solved;
 two SAFCTF flag values were not preserved and one TVX challenge is also
 documented in progress).
 
@@ -46,6 +46,10 @@ Full event index with per-challenge writeups:
 | 20 | The Illegal Flag | Crypto | `MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}` | [MCTF-2026/the-illegal-flag](MCTF-2026/the-illegal-flag/writeup.md) |
 | 21 | The Langlyphs | Crypto | `MCTF26{Kn0wl3dg3_1s_a_cur5e}` | [MCTF-2026/the-langlyphs](MCTF-2026/the-langlyphs/writeup.md) |
 | 22 | The Monochromacy | Crypto | `MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}` | [MCTF-2026/the-monochromacy](MCTF-2026/the-monochromacy/writeup.md) |
+| 23 | The Shop | Web | `MCTF26{S4f3_An0nym0us_p4yment}` | [MCTF-2026/the-shop](MCTF-2026/the-shop/README.md) |
+| 24 | The Maze | Web | `MCTF26{M4Z3_D3_R4ND0M}` | [MCTF-2026/the-maze](MCTF-2026/the-maze/README.md) |
+| 25 | The Hexorcist | Web | `MCTF26{1_l0v3_ch41n1ng_551_4nd_55T1}` | [MCTF-2026/hexorcist](MCTF-2026/hexorcist/README.md) |
+| 26 | Apprentice's Mana Well | Blockchain / Web3 | `MCTF26{tr4ns13nt_w4rds_l1ng3r_d17ba4}` | [MCTF-2026/apprentices-mana-well](MCTF-2026/apprentices-mana-well/README.md) |
 
 ---
 
@@ -327,6 +331,10 @@ MCTF26{Bu5y_Be4v3r_of_5_is_n0t_7h1s}
 MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}
 MCTF26{Kn0wl3dg3_1s_a_cur5e}
 MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}
+MCTF26{S4f3_An0nym0us_p4yment}
+MCTF26{M4Z3_D3_R4ND0M}
+MCTF26{1_l0v3_ch41n1ng_551_4nd_55T1}
+MCTF26{tr4ns13nt_w4rds_l1ng3r_d17ba4}
 ```
 
 **Newly consolidated SAFCTF flags:**

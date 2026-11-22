@@ -26,6 +26,10 @@ Flag format `MCTF26{...}`. This event is also known as Martina CTF / MCTF 2026.
 | 20 | The Illegal Flag | Crypto | Hard | 1000 | `MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}` | [the-illegal-flag](the-illegal-flag/) |
 | 21 | The Langlyphs | Crypto | Medium | 1000 | `MCTF26{Kn0wl3dg3_1s_a_cur5e}` | [the-langlyphs](the-langlyphs/) |
 | 22 | The Monochromacy | Crypto | Medium | 1000 | `MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}` | [the-monochromacy](the-monochromacy/) |
+| 23 | The Shop | Web | — | — | `MCTF26{S4f3_An0nym0us_p4yment}` | [the-shop](the-shop/) |
+| 24 | The Maze | Web | — | — | `MCTF26{M4Z3_D3_R4ND0M}` | [the-maze](the-maze/) |
+| 25 | The Hexorcist | Web | — | — | `MCTF26{1_l0v3_ch41n1ng_551_4nd_55T1}` | [hexorcist](hexorcist/) |
+| 26 | Apprentice's Mana Well | Blockchain / Web3 | — | — | `MCTF26{tr4ns13nt_w4rds_l1ng3r_d17ba4}` | [apprentices-mana-well](apprentices-mana-well/) |
 
 Each folder contains a template-format `SUMMARY.md` plus the original detailed `writeup.md`.
 
@@ -33,9 +37,9 @@ Notes:
 
 - Rows 1–11 came from the existing `/home/novacreme/Downloads/galaxy/ctf_writeups_MCTF/`
   collection; rows 12–17 were reconstructed from session artifacts after the flags were
-  confirmed, and rows 18–22 were added from the latest confirmed writeups. Row 16 was solved and
+  confirmed, and rows 18–26 were added from the latest confirmed writeups. Row 16 was solved and
   CTFd-verified during a later session; Row 17 (The Mind's Eye) was solved and CTFd-confirmed
-  during a further session; rows 18–22 were confirmed in the latest batch.
+  during a further session; rows 18–26 were confirmed in the latest batch.
 - The Onion / "SSH: The Secure Network" and The Exam / "ApprenticesEntryExam" are
   alternate labels already represented by rows 5 and 9.
 - In-progress solves (The Bouquet, The Card, Web recon) were excluded per the "complete only"
