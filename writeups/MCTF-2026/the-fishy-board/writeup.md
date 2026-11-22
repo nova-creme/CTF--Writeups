@@ -16,7 +16,17 @@ A steganography challenge disguised as a wizard chess service (`ahaz://fishy-boa
 
 ## Solution
 
-### Step 1: Understand the move encoding and find the oracle
+### Step 1: Reach the service and locate the oracle
+
+The challenge service was reachable at `http://10.240.3.242:8000` (transport alias `ahaz://fishy-board`, port 8000).
+
+```bash
+curl -s -m 10 http://10.240.3.242:8000/
+```
+
+The page served is the wizard-chess UI; the flag-bearing oracle is the hidden `/ai` endpoint.
+
+### Step 2: Understand the move encoding and find the oracle behaviour
 
 Each move is packed as a 16-bit little-endian value:
 
@@ -27,9 +37,15 @@ bits 8-11  target file   (tx + 1)
 bits 12-15 target rank   (ty + 1)
 ```
 
-The list of moves is base64-encoded and sent to `GET /ai?moves=...&turn=t`. Probing with eight moves whose target files are `a`–`h` (arbitrary sources) makes the endpoint return a small integer — one octal digit of the hidden data — for each requested `turn`.
+The move list is base64-encoded and sent to the oracle:
 
-### Step 2: Extract and decode the octal stream
+```bash
+curl -s -m 10 "http://10.240.3.242:8000/ai?moves=<BASE64_MOVES>&turn=0"
+```
+
+Probing with eight moves whose target files are `a`–`h` (arbitrary sources) makes the endpoint return a small integer — one octal digit of the hidden data — for each requested `turn`.
+
+### Step 3: Extract and decode the octal stream
 
 Every three leaked digits form one ASCII character in octal. Sixty turns cover the full 20-character flag; the pattern then repeats.
 
@@ -60,7 +76,7 @@ print(flag)
 
 The first triples decode as `1,1,5 → 0o115 → 'M'`, `1,0,3 → 0o103 → 'C'`, `1,2,4 → 0o124 → 'T'`, and so on.
 
-### Step 3: Submit
+### Step 4: Submit
 
 Submitted via `POST /api/v1/challenges/attempt` for challenge 17; CTFd returned `{"status": "correct"}`.
 
