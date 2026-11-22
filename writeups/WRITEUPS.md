@@ -2,8 +2,8 @@
 
 Master documentation of every writeup in this directory.
 
-**Totals:** 52 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
-5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 17 Mārtiņa-CTF 2026 (all solved;
+**Totals:** 57 unique challenges — 10 TVX CTF (archived) + 10 InIt CTF +
+5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF + 22 Mārtiņa-CTF 2026 (all solved;
 two SAFCTF flag values were not preserved and one TVX challenge is also
 documented in progress).
 
@@ -41,9 +41,11 @@ Full event index with per-challenge writeups:
 | 15 | The Fortune Teller (I) | Reversing (binary patching) | `MCTF26{tH4t_w4s_4actU4lLy_v3rY_s1mpl3}` | [MCTF-2026/the-fortune-teller-i](MCTF-2026/the-fortune-teller-i/writeup.md) |
 | 16 | The Fishy Board | Stego (chess AI oracle) | `MCTF26{S0M3_CH3K3R5}` | [MCTF-2026/the-fishy-board](MCTF-2026/the-fishy-board/writeup.md) |
 | 17 | The Mind's Eye | Forensics (USB HID mouse) | `MCTF26{m4rt1nn1A_s33r_4g3NCy}` | [MCTF-2026/the-minds-eye](MCTF-2026/the-minds-eye/writeup.md) |
-| 18 | The Bouquet | Crypto (VeraCrypt hidden volume) | — | [MCTF-2026/the-bouquet](MCTF-2026/the-bouquet/writeup.md) |
-| 19 | The Card | Forensics / stego (pixelated sign in image) | — | [MCTF-2026/the-card](MCTF-2026/the-card/writeup.md) |
-| 20 | Web recon | Web (recon) | — | [MCTF-2026/the-web-recon](MCTF-2026/the-web-recon/writeup.md) |
+| 18 | Mārtiņa Salad | Crypto (image descrambling) | `MCTF26{R0m41n3_C4lm_4nd_Cap7ur3_7h4g_Fl4g}` | [MCTF-2026/mārtiņa-salad](MCTF-2026/mārtiņa-salad/writeup.md) |
+| 19 | The Beaver | Reversing (Turing machine) | `MCTF26{Bu5y_Be4v3r_of_5_is_n0t_7h1s}` | [MCTF-2026/the-beaver](MCTF-2026/the-beaver/writeup.md) |
+| 20 | The Illegal Flag | Crypto | `MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}` | [MCTF-2026/the-illegal-flag](MCTF-2026/the-illegal-flag/writeup.md) |
+| 21 | The Langlyphs | Crypto | `MCTF26{Kn0wl3dg3_1s_a_cur5e}` | [MCTF-2026/the-langlyphs](MCTF-2026/the-langlyphs/writeup.md) |
+| 22 | The Monochromacy | Crypto | `MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}` | [MCTF-2026/the-monochromacy](MCTF-2026/the-monochromacy/writeup.md) |
 
 ---
 
@@ -320,6 +322,11 @@ MCTF26{m4RT1N5_kn0w5_Wh4t_y0u_wr0T3}
 MCTF26{tH4t_w4s_4actU4lLy_v3rY_s1mpl3}
 MCTF26{S0M3_CH3K3R5}
 MCTF26{m4rt1nn1A_s33r_4g3NCy}
+MCTF26{R0m41n3_C4lm_4nd_Cap7ur3_7h4g_Fl4g}
+MCTF26{Bu5y_Be4v3r_of_5_is_n0t_7h1s}
+MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}
+MCTF26{Kn0wl3dg3_1s_a_cur5e}
+MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}
 ```
 
 **Newly consolidated SAFCTF flags:**

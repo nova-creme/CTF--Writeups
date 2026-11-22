@@ -21,21 +21,25 @@ Flag format `MCTF26{...}`. This event is also known as Martina CTF / MCTF 2026.
 | 15 | The Fortune Teller (I) | Reversing (binary patching) | Medium | 1000 | `MCTF26{tH4t_w4s_4actU4lLy_v3rY_s1mpl3}` | [the-fortune-teller-i](the-fortune-teller-i/) |
 | 16 | The Fishy Board | Stego (chess AI oracle) | Medium | 937 | `MCTF26{S0M3_CH3K3R5}` | [the-fishy-board](the-fishy-board/) |
 | 17 | The Mind's Eye | Forensics (USB HID mouse) | Medium | 1000 | `MCTF26{m4rt1nn1A_s33r_4g3NCy}` | [the-minds-eye](the-minds-eye/) |
-| 18 | The Bouquet | Crypto (VeraCrypt hidden volume) | Hard | 806 | in progress | [the-bouquet](the-bouquet/) |
-| 19 | The Card | Forensics / stego (pixelated sign in image) | Hard | 1000 | in progress | [the-card](the-card/) |
-| 20 | Web recon | Web (recon) | — | — | in progress | [the-web-recon](the-web-recon/) |
+| 18 | Mārtiņa Salad | Crypto (image descrambling) | Easy | 1000 | `MCTF26{R0m41n3_C4lm_4nd_Cap7ur3_7h4g_Fl4g}` | [mārtiņa-salad](mārtiņa-salad/) |
+| 19 | The Beaver | Reversing (Turing machine) | Hard | 1000 | `MCTF26{Bu5y_Be4v3r_of_5_is_n0t_7h1s}` | [the-beaver](the-beaver/) |
+| 20 | The Illegal Flag | Crypto | Hard | 1000 | `MCTF26{Y0u_w0uld_n07_d0wnl04d_a_fl4g}` | [the-illegal-flag](the-illegal-flag/) |
+| 21 | The Langlyphs | Crypto | Medium | 1000 | `MCTF26{Kn0wl3dg3_1s_a_cur5e}` | [the-langlyphs](the-langlyphs/) |
+| 22 | The Monochromacy | Crypto | Medium | 1000 | `MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}` | [the-monochromacy](the-monochromacy/) |
 
 Each folder contains a template-format `SUMMARY.md` plus the original detailed `writeup.md`.
 
 Notes:
 
 - Rows 1–11 came from the existing `/home/novacreme/Downloads/galaxy/ctf_writeups_MCTF/`
-  collection. Rows 12–17 were reconstructed from session artifacts after the flags
-  were confirmed; they are shorter command-level writeups. Row 16 was solved and
-  CTFd-verified during a later session; Row 17 (The Mind's Eye) was solved and
-  CTFd-confirmed during a further session.
+  collection; rows 12–17 were reconstructed from session artifacts after the flags were
+  confirmed, and rows 18–22 were added from the latest confirmed writeups. Row 16 was solved and
+  CTFd-verified during a later session; Row 17 (The Mind's Eye) was solved and CTFd-confirmed
+  during a further session; rows 18–22 were confirmed in the latest batch.
 - The Onion / "SSH: The Secure Network" and The Exam / "ApprenticesEntryExam" are
   alternate labels already represented by rows 5 and 9.
+- In-progress solves (The Bouquet, The Card, Web recon) were excluded per the "complete only"
+  policy.
 - Solves without a recoverable flag or finished writeup are not included here
   (A Mere Cantrip, The Demon, The Blob, The Kernel and several intro tasks).
 - Some writeups reference working artifacts under `/home/novacreme/Downloads/galaxy/`; those binaries/scripts are not stored in this repository.
