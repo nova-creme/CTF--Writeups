@@ -23,6 +23,7 @@ seven challenges I solved first; the individual files below cover the rest
 | 13 | The Rains of Castamere | Crypto / continued fractions | `shellmates{n0th1ng_n3w_und3r_th3_sun}` | [`writeup-the-rains-of-castamere.md`](writeup-the-rains-of-castamere.md) | [`scripts/the-rains-of-castamere/`](scripts/the-rains-of-castamere/) |
 | 14 | FormForge | Web / mutation-XSS (unsolved) | — | [`writeup-formforge.md`](writeup-formforge.md) | [`scripts/formforge/`](scripts/formforge/) |
 | 15 | Zucker | Crypto / Coppersmith (unsolved in session) | — | [`writeup-zucker.md`](writeup-zucker.md) | [`scripts/zucker/`](scripts/zucker/) |
+| 16 | Grand Theft Auto VIIX | Forensics / V2X (by Rxxxf) | `shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}` | [`writeup-grand-theft-auto-viix.md`](writeup-grand-theft-auto-viix.md) | [`scripts/grand-theft-auto-viix/`](scripts/grand-theft-auto-viix/) |
 
 Near misses that got real time but no accepted flag are at the end of
 [`WRITEUP.md`](WRITEUP.md) (Elden Lord: The Forge, Old and Not Reliable,
