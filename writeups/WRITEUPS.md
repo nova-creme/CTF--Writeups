@@ -14,6 +14,9 @@ documented in progress).
 | NexPloit CTF | `nex{...}` / `NEX{...}` / `flag{...}` | [`Nexploit-CTF/`](Nexploit-CTF/README.md) |
 | PWNZONE-26 / SAFCTF | `safctf{...}` | [`SAFCTF/`](SAFCTF/README.md) |
 | Mārtiņa-CTF 2026 | `MCTF26{...}` | [`MCTF-2026/`](MCTF-2026/README.md) |
+| niteCTF 2026 (12–13 Dec) | `nite{...}` | [`niteCTF-2026/`](niteCTF-2026/README.md) |
+| BSides Algiers 2026 (17–20 Dec) | `shellmates{...}` / `flag{...}` | [`BSidesAlgiers-CTF-2026/`](BSidesAlgiers-CTF-2026/README.md) |
+| CTF session, 19 Dec | `flag{...}` | [`Dec19-CTF/`](Dec19-CTF/README.md) |
 
 ---
 
