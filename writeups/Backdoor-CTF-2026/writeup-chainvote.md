@@ -1,6 +1,6 @@
-# ChainVote — CTF session, 19 Dec 2026
+# ChainVote — Backdoor CTF 2026
 
-The only thing I was given up front was the flag format, `flag{50M3_L33t_5tr1nG}`. There was no event name in the prompt, so I'm just calling this the Dec 19 session. ChainVote was the 499-point crypto problem (author jrke, 30 solves): `nc 136.71.32.116 6003`, with `chainvote.zip`. The goal was to flip proposal 2 to "passed" — it needs a unanimous stake-weighted yes — and then get the Guardian to release the flag.
+The prompt only gave the flag format, `flag{50M3_L33t_5tr1nG}` — the event was Backdoor CTF. ChainVote was the 499-point crypto problem (author jrke, 30 solves): `nc 136.71.32.116 6003`, with `chainvote.zip`. The goal was to flip proposal 2 to "passed" — it needs a unanimous stake-weighted yes — and then get the Guardian to release the flag.
 
 ## What the service actually does
 

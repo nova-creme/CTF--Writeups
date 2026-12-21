@@ -1,6 +1,6 @@
-# Chronicle — CTF session, 19 Dec 2026
+# Chronicle — Backdoor CTF 2026
 
-Same deal as the other writeup from this session: the flag format I was given was `flag{50M3_L33t_5tr1nG}`, and the event name wasn't in the prompt, so there's nothing more specific to call it than "the Dec 19 CTF session." Chronicle was the 500-point pwn problem (author d3let3, 11 solves): `nc 136.71.32.116 6025`, `public(2).zip`, with the hint "Every draft keeps its past." and a warning to beware of decoys and honeypots. I took that warning seriously — there were two copies of the `challenge` binary in my downloads folder — and worked out of a clean `/tmp/opencode/chronicle` directory with the zip's `run.sh` and `lib/`.
+Same deal as the other Backdoor CTF writeup: the prompt only gave the flag format, `flag{50M3_L33t_5tr1nG}`. Chronicle was the 500-point pwn problem (author d3let3, 11 solves): `nc 136.71.32.116 6025`, `public(2).zip`, with the hint "Every draft keeps its past." and a warning to beware of decoys and honeypots. I took that warning seriously — there were two copies of the `challenge` binary in my downloads folder — and worked out of a clean `/tmp/opencode/chronicle` directory with the zip's `run.sh` and `lib/`.
 
 ## What the service actually does
 

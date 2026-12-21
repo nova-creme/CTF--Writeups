@@ -1,8 +1,8 @@
-# CTF session — 19 Dec 2026 (`flag{...}`)
+# Backdoor CTF 2026 (`flag{...}`)
 
-A short CTF session on the Sunday of BSides weekend. The only thing recorded
-about the event was the flag format `flag{50M3_L33t_5tr1nG}` — no event name — so
-this folder is named after the date rather than guessing one.
+Played on the Sunday of BSides weekend (19 Dec 2026). The prompt only gave the
+flag format (`flag{50M3_L33t_5tr1nG}`), so I originally filed these under the
+date — but the event was Backdoor CTF.
 
 | # | Challenge | Category | Flag | Writeup |
 |---|-----------|----------|------|---------|
