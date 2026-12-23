@@ -4,7 +4,7 @@ Master documentation of every writeup in this directory.
 
 **Totals:** 119 solved challenges documented across eleven events — 10 TVX CTF
 (archived) + 10 InIt CTF + 5 NexPloit CTF + 10 PWNZONE-26 / SAFCTF +
-26 Mārtiņa-CTF 2026 + 18 RxR CTF (RedReaper) + 7 L3m0n CTF 2026 + 8 T3rmin$tord
+26 Mārtiņa-CTF 2026 + 18 RxR CTF (RedReaper) + 7 L3m0n CTF 2026 + 8 T3rmin4tors
 CTF 2026 + 2 niteCTF 2026 + 20 BSides Algiers 2026 + 3 Backdoor CTF 2026 (all
 solved; two SAFCTF flag values were not preserved and one TVX challenge is also
 documented in progress, with separate honest near-miss notes for niteCTF and
@@ -19,7 +19,7 @@ BSides).
 | Mārtiņa-CTF 2026 | `MCTF26{...}` | [`MCTF-2026/`](MCTF-2026/README.md) |
 | RxR CTF (RedReaper) | `RxR{...}` | [`RedReaper-CTF/`](RedReaper-CTF/) |
 | L3m0n CTF 2026 | `L3m0n{...}` | [`L3m0nCTF-2026/`](L3m0nCTF-2026/) |
-| T3rmin$tord CTF 2026 (4–5 Dec) | `t3rm26{...}` | [`T3rmin$tord-CTF-2026/`](T3rmin$tord-CTF-2026/README.md) |
+| T3rmin4tors CTF 2026 (4–5 Dec) | `t3rm26{...}` | [`T3rmin4tors-CTF-2026/`](T3rmin4tors-CTF-2026/README.md) |
 | niteCTF 2026 (12–13 Dec) | `nite{...}` | [`niteCTF-2026/`](niteCTF-2026/README.md) |
 | BSides Algiers 2026 (17–20 Dec) | `shellmates{...}` / `flag{...}` | [`BSidesAlgiers-CTF-2026/`](BSidesAlgiers-CTF-2026/README.md) |
 | Backdoor CTF 2026 (19 Dec) | `flag{...}` | [`Backdoor-CTF-2026/`](Backdoor-CTF-2026/README.md) |

@@ -1,4 +1,4 @@
-# T3rmin$tord CTF 2026 (`t3rm26{...}`)
+# T3rmin4tors CTF 2026 (`t3rm26{...}`)
 
 Played 4–5 Dec 2026. These are the challenges I actually got flags for over
 the weekend, written up in the order I remember working through them. There

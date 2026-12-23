@@ -1,6 +1,6 @@
 ---
 title: "Northwind's Rewards"
-ctf: "T3rmin$tord CTF 2026"
+ctf: "T3rmin4tors CTF 2026"
 date: 2026-12-04
 category: web
 difficulty: easy
