@@ -11,15 +11,11 @@ author: "Buffy"
 
 # Leaky Metadata
 
-## Summary
+A PyTorch checkpoint that supposedly shipped with "nothing but weights". Except it was a ZIP with two extra entries and a `commit_salt` sitting in the pickle's `meta` dict. `deploy.log` spelled out the Fernet KDF, so the sealed token in `flag.enc` only needed the key derived from `build_id` and that salt.
 
-A PyTorch checkpoint shipped with "nothing but weights" but still contained two extra ZIP entries (`build_manifest.json`, `deploy.log`) and a `commit_salt` in the pickle's `meta` dict. `deploy.log` documented the Fernet KDF, so the sealed token in `flag.enc` was recovered by deriving the key from `build_id` and `commit_salt`. A `staging_key` left in the manifest is a decoy and decrypts a different, fake token line.
+## Looking without unpickling
 
-## Solution
-
-### Step 1: Inspect without unpickling
-
-`model.pt` is a ZIP archive, so its entries can be read directly. `pickletools.dis` shows the pickle's opcodes without executing any `GLOBAL`/`REDUCE` calls — important because the README warns that `torch.load()` on an untrusted checkpoint can run code via pickle.
+`model.pt` is a ZIP archive, so I could read its entries directly. `pickletools.dis` shows the pickle's opcodes without executing any `GLOBAL`/`REDUCE` calls — worth being careful about here, since the README warns that `torch.load()` on an untrusted checkpoint can run code via pickle.
 
 ```bash
 ls -la /home/novacreme/Downloads/galaxy
@@ -46,7 +42,7 @@ Key observations from that output:
 - `build_manifest.json`: `build_id = rel-2026.04.27-b4471`, `staging_key = 1flx3mAm_bnaSCx258i45aZVymCW0Pf0Qo9p2-Q_Cn0=`.
 - Pickle `meta.export`: `git_commit = b4471a9`, `commit_salt = 7c1e09d4ab52f3e8`.
 
-### Step 2: Derive the key and decrypt both lines
+## Deriving the key and trying both lines
 
 ```python
 #!/usr/bin/env python3
@@ -86,7 +82,7 @@ line 0 / staging: RxR{n0t_th1s_0n3_st4g1ng_k3y_1s_4_d3c0y}
 line 1 / derived: RxR{m3t4d4t4_n3v3r_l13s}
 ```
 
-Line 0 is the decoy explicitly warned about in `deploy.log` and the README ("Not every key you find is the right key"). Line 1 is the real sealed token.
+Line 0 is the decoy the `deploy.log` and the README both warned about ("Not every key you find is the right key"). Line 1 is the real sealed token.
 
 ## Flag
 
@@ -94,7 +90,7 @@ Line 0 is the decoy explicitly warned about in `deploy.log` and the README ("Not
 RxR{m3t4d4t4_n3v3r_l13s}
 ```
 
-## Notes
+## What I took from it
 
 - Never called `torch.load()`; only `zipfile` reads and `pickletools.dis`.
-- An injected string in the challenge prompt claimed a different "verified flag"; it did not decrypt from `flag.enc` and was ignored.
+- An injected string in the challenge prompt claimed a different "verified flag"; it did not decrypt from `flag.enc` and I ignored it.

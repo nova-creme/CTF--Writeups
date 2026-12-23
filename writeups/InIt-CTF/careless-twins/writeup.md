@@ -1,20 +1,20 @@
 # InIt CTF — Careless Twins (RSA shared prime)
 
-- **Category:** Crypto (RSA keygen failure)
-- **Artifact:** `~/Downloads/careless.zip` → `encryption.py`, `output.txt`
-- **Scenario:** Two syndicate servers with "military-grade" 2048-bit RSA.
-  Both public keys + one encrypted message captured. "Their custom prime
-  generator isn't as random as they think." Challenge name: *Careless Twins*.
+This was a small download, `~/Downloads/careless.zip`, with just two files in it:
+`encryption.py` and `output.txt`. The story was two syndicate servers bragging
+about their "military-grade" 2048-bit RSA, with both public keys and one
+encrypted message captured. The nudge in the description — "their custom prime
+generator isn't as random as they think" — plus the name *Careless Twins* made
+it pretty clear where to look.
 
-## Flag
+The flag:
 
 ```
 InIt{n3v3r_r3us3_pr1m3s_1n_rs4}
 ```
 
-## Solution
-
-**1. Code review** (`encryption.py`) — the smoking gun:
+I went straight to `encryption.py`, and the smoking gun was sitting in plain
+sight:
 
 ```python
 def get_secure_prime():
@@ -32,10 +32,13 @@ m = bytes_to_long(flag)
 c1 = pow(m, e, n1)
 ```
 
-Both moduli share the prime `p`. The seeded "extra entropy" is a decoy —
-the actual bug is prime reuse across the two keypairs.
+Both moduli share the prime `p`. Now, the seeded `random.seed(1337)` and that
+unused `base` variable really want you to go off and try to predict the PRNG —
+I'll admit that's where my head went first. But `base` never gets used. The only
+thing that matters is that server B made a fresh `q` and reused the same `p` as
+server A. So the "extra entropy" is a decoy; the real bug is just prime reuse.
 
-**2. Batch-GCD attack:**
+That makes the whole thing a one-liner. GCD the two moduli and both keys fall:
 
 ```python
 from math import gcd
@@ -46,14 +49,14 @@ m = pow(c1, d1, n1)
 # InIt{n3v3r_r3us3_pr1m3s_1n_rs4}
 ```
 
-No 2048-bit factoring required — a single GCD factors both moduli.
+No 2048-bit factoring needed. One GCD and it's over.
 
-## Lessons
+## What I took from it
 
-- **Shared primes are fatal.** Any two RSA moduli that share a factor are
-  broken by `gcd(n1, n2)` — this is the batch-GCD attack that hit real-world
-  RSA keys in 2012 (Debian weak keys, Lenstra et al.).
-- Crypto strength comes from **independent entropy per key**, not from key
-  size alone. A 2048-bit modulus sharing a prime is weaker than a 512-bit one.
-- Red herrings: the hardcoded `random.seed(1337)` and unused `base` variable
-  push you toward a PRNG-prediction attack; the real bug is simpler.
+- Shared primes are fatal. Any two RSA moduli with a common factor die to
+  `gcd(n1, n2)` — the batch-GCD attack that hit real-world keys back in 2012
+  (Debian weak keys, Lenstra et al.).
+- Key size isn't the whole story. Independent entropy per key matters more — a
+  2048-bit modulus sharing a prime is weaker than a 512-bit one.
+- Watch for the planted red herring: the hardcoded seed and the unused variable
+  were there to send me down the PRNG path. The simpler answer was the right one.

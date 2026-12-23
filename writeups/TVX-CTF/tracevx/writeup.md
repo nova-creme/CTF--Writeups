@@ -10,7 +10,9 @@
 
 ---
 
-## 1. Overview
+I worked this one like an incident rather than a puzzle box: establish a trustworthy timeline first, then let the questions drive which artefact I opened next. The decoys were numerous enough that guessing would have been faster and wrong.
+
+## What I was walking into
 
 At 14:32 on 17 September 2026 the endpoint `WIN-TRACE-01` was compromised. The
 operator was careful:
@@ -29,7 +31,7 @@ investigative order**, with 2 attempts each; answer all ten to receive the flag.
 
 ---
 
-## 2. Getting the data out
+## Getting the image out — the tool that actually worked
 
 The image is an **AD1** (AccessData) logical container. `7z`, `dfvfs` and
 `sleuthkit` do not parse it correctly, but **`dissect.target`** does
@@ -85,9 +87,9 @@ C/ProgramData/TraceCache/README.txt   # tool hints
 
 ---
 
-## 3. Reconstructing the intrusion
+## Rebuilding the minute that mattered
 
-### 3.1 Entry — phishing
+### The phish
 
 `C/Users/Ahmed/AppData/Local/Microsoft/Edge/User Data/Default/History.jsonl.gz`
 holds exactly three entries, all on 2026-09-17:
@@ -123,7 +125,7 @@ https://login-microsoftonline.secure-verify.cc/auth/signin
 
 **Phishing host:** `login-microsoftonline.secure-verify.cc`
 
-### 3.2 Execution — PowerShell download-and-exec
+### The download-and-exec
 
 `C/Windows/System32/winevt/Logs/PowerShell-Operational.evtx.jsonl.gz`:
 
@@ -145,7 +147,7 @@ prefetch** whose payload is UTF-16 text:
 It pins the execution to `powershell.exe` at 14:32:18 as user **Ahmed**. (Every
 other `.pf` in the image is a plain-ASCII decoy.)
 
-### 3.3 Staging + persistence
+### Staging and the scheduled task
 
 `C/$Extend/$MFT.bin` is UTF-16, so `grep` fails — use `strings -el`. The relevant
 records:
@@ -184,7 +186,7 @@ Decoy tasks present in the image (all harmless-looking, none tied to the
 `Adobe_Acrobat_Update`, `GoogleUpdateTask`, `OneDrive_Update`,
 `Teams_Machine-Wide_Update`, `Windows_Defender_Cache_Maintenance`.
 
-### 3.4 The payload (carved from `disk.img`)
+### The carved payload
 
 `disk.img` is not a real FAT volume (the `MSDOS5.0` boot sector is a red herring;
 the rest is high-entropy). `binwalk` finds **two gzip streams** in unallocated
@@ -222,7 +224,7 @@ sha256(payload_s1.bin) = 411ff3850c2ed96028e4f39184fed07c3fdacf56936e03581ce479c
 The decoy stream (`payload_s2.bin`) says `CompanyName=Acme harmless` — do not
 hash it.
 
-### 3.5 Command & control and exfiltration
+### C2 and the exfil
 
 `C/Windows/System32/sru/SRUDB.sqlite` (table `network_usage`) is full of noise:
 every account's `teams.exe`, `onedrive.exe`, `chrome.exe`, `msedge.exe` and the
@@ -259,7 +261,7 @@ The 1 432 290-byte inbound row is the task-result return; it is excluded.
 
 ---
 
-## 4. The ten questions (in order)
+## Answering the ten questions
 
 | # | Question | Answer |
 |---|----------|--------|
@@ -281,7 +283,7 @@ intended method (e.g. Q7: *"sha256sum of the decompressed carved PE"*; Q10:
 
 ---
 
-## 5. Attack chain (one-line narrative)
+## The chain in one line
 
 ```
 14:31:12  Ahmed clicks cutt.ly/ms-portal-login
@@ -301,7 +303,7 @@ intended method (e.g. Q7: *"sha256sum of the decompressed carved PE"*; Q10:
 
 ---
 
-## 6. Flag
+## Flag
 
 ```
 TVX{Ahmed@WIN-TRACE-01_TraceTelemetry-185.192.48.239_8MiB_411ff385}
@@ -312,7 +314,7 @@ The flag is assembled from the case findings:
 
 ---
 
-## 7. Indicators of compromise
+## What I kept as evidence
 
 ```
 Compromised host   : WIN-TRACE-01
@@ -333,7 +335,7 @@ Decoy C2s          : 203.0.113.77:8080 (Guest\helper.exe), 198.51.100.44:53 (ITA
 
 ---
 
-## 8. Lessons learned
+## What I took from it
 
 - **AD1 needs the right parser.** `dissect.target` reads it directly; `dfvfs` and
   `7z` silently mis-handle it.

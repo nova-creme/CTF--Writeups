@@ -4,11 +4,7 @@
 **File:** `TwistMeATwister.exe`
 **Flag:** `TVX{Fl4ggy_fl4g_fl4g_tw15ty_tw15t_tw15t}`
 
-## Approach
-
-The file is a tiny (about 4.6 KB) .NET assembly. No ilspy, mono or dotnet was
-installed, so I parsed the metadata and disassembled the CIL with the Python
-libraries `dnfile` and `dncil`.
+The file is a tiny (about 4.6 KB) .NET assembly. No ilspy, mono or dotnet was installed, so I parsed the metadata and disassembled the CIL with the Python libraries `dnfile` and `dncil`.
 
 ```bash
 mkdir -p /home/claude/twist && cp /mnt/user-data/uploads/103e31ce-1794568318728_TwistMeATwister.exe /home/claude/twist/t.exe && cd /home/claude/twist && file t.exe && ls -l t.exe && strings -a -n 5 t.exe | grep -iE 'flag|twist|correct|wrong|enter|input|python|upx|go\.|rust|\.NET|mono' | head -40; which objdump radare2 r2 ghidra rizin 2>/dev/null
@@ -18,9 +14,9 @@ which monodis ilspycmd dotnet mono ikdasm 2>/dev/null; python3 -c 'import dnfile
 pip install --break-system-packages -q dnfile dncil
 ```
 
-## CIL disassembler (`/home/claude/scripts/cildis.py`)
+## The CIL disassembler (`/home/claude/scripts/cildis.py`)
 
-Note: it must not be named `dis.py` — see the gotchas in `TVX-CTF/GOTCHAS.md`.
+One gotcha: it must not be named `dis.py` — see the gotchas in `TVX-CTF/GOTCHAS.md`. I found that out the annoying way, because once its directory was on `sys.path` Python's own `import dis` pulled in my file and blew up. Renamed to `cildis.py`.
 
 ```python
 import sys, dnfile
@@ -65,11 +61,9 @@ python3 -I /home/claude/scripts/cildis.py t.exe 2>&1 | head -400
 python3 -I /home/claude/scripts/cildis.py t.exe 2>&1 | sed -n '/METHOD Main/,$p' | head -80
 ```
 
-## Findings
+## What the disassembly showed
 
-`Main` prompts `flag> `, reads the input and compares it to the return value of
-`Reveal()`, so the flag is `Reveal()`'s output. `Reveal()` decodes a 40-byte static
-array (`data`, stored in the PE's `FieldRVA` table). For each output index `i`:
+`Main` prompts `flag> `, reads the input and compares it to the return value of `Reveal()`, so the flag is `Reveal()`'s output. `Reveal()` decodes a 40-byte static array (`data`, stored in the PE's `FieldRVA` table). For each output index `i`:
 
 - `j = (i*7 + 3) % 40`
 - `out[i] = ror8(data[j], j%5 + 1) ^ ((55 + j*11) & 0xFF)`
@@ -92,3 +86,9 @@ EOF
 ```
 
 The decode is clean ASCII; the `.exe` itself was never executed.
+
+## What I took from it
+
+- Without a .NET decompiler, `dnfile` + `dncil` were enough to read the whole method by hand.
+- Don't name a helper after a stdlib module — `dis.py` really does break things.
+- The `FieldRVA` table is where the static byte array lives; that was the entire secret.

@@ -4,15 +4,9 @@
 **File:** `chest.txt`.
 **Flag:** `TVX{never_dig_straight_down}`
 
-## Approach
+This is a homophonic substitution cipher: 39 distinct item names for 26 letters, with the common letters spread over several items. The item frequencies were nearly flat, so plain frequency analysis was useless. I solved it with simulated annealing against an English quadgram model, then fixed the rare letters by hand from context.
 
-A homophonic substitution cipher: 39 distinct item names for 26 letters, with
-the common letters spread over several items. The item frequencies were nearly
-flat, so plain frequency analysis was useless. I solved it with simulated
-annealing against an English quadgram model, then fixed the rare letters by hand
-from context.
-
-### Step 1: count items
+## Counting the items
 
 ```bash
 mkdir -p /home/claude/chest && cp /mnt/user-data/uploads/577ba34a-1794568757107_chest.txt /home/claude/chest/chest.txt && cd /home/claude/chest && python3 -I - <<'EOF'
@@ -23,10 +17,9 @@ for k,v in c.most_common(): print(f'{k:14}{v}')
 EOF
 ```
 
-### Step 2: get an English corpus
+## Getting an English corpus
 
-No corpus ships on the box, so I installed NLTK and pulled Brown and Gutenberg
-through the proxy.
+No corpus ships on the box, so I installed NLTK and pulled Brown and Gutenberg through the proxy.
 
 ```bash
 pip install --break-system-packages -q wordfreq nltk
@@ -39,7 +32,7 @@ print(nltk.download('gutenberg', quiet=True), nltk.download('brown', quiet=True)
 "
 ```
 
-### Step 3: build the quadgram table (`solve.py`, writes `lp.npy`, about 13.7M letters)
+## Building the quadgram table (`solve.py`, writes `lp.npy`, about 13.7M letters)
 
 ```python
 import numpy as np, re
@@ -53,11 +46,9 @@ LP=np.log((cnt+0.1)/(cnt.sum()+0.1*26**4)).astype(np.float32)
 np.save('/home/claude/chest/lp.npy',LP)
 ```
 
-### Step 4: anneal
+## The first annealer was garbage
 
-The first version collapsed into degenerate e/t/s output because a many-to-one
-mapping can cheat the quadgram score. Adding a chi-square penalty that forces the
-output letter distribution toward English fixed it. Final `anneal.py`:
+The first version collapsed into degenerate e/t/s output because a many-to-one mapping can cheat the quadgram score. Adding a chi-square penalty that forces the output letter distribution toward English fixed it. Final `anneal.py`:
 
 ```python
 import numpy as np, random, math, sys, re, os
@@ -110,12 +101,9 @@ if __name__=='__main__':
 cd /home/claude/chest && for s in 1 2 3 4 5 6; do (python3 -I /home/claude/scripts/anneal.py $s > out$s.txt 2>&1 &); done; sleep 120; cat out*.txt
 ```
 
-Seeds 2, 3 and 4 converged on the same readable text ("it began the way every
-world begins with a single tree..."). A few rare letters were still wrong (for
-example "traftedatable" should be "crafted a table"), because items of different
-rare letters had been merged into one group.
+Seeds 2, 3 and 4 converged on the same readable text ("it began the way every world begins with a single tree..."). A few rare letters were still wrong (for example "traftedatable" should be "crafted a table"), because items of different rare letters had been merged into one group.
 
-### Step 5: fix rare letters from context
+## Fixing the rare letters by hand
 
 | Item | Letter | Evidence |
 |------|--------|----------|
@@ -139,6 +127,10 @@ print(chr(10).join(textwrap.wrap(pt,100)))
 EOF
 ```
 
-The fully corrected plaintext is clean English. The warning near the end says
-the phrase is "never dig straight down", to be wrapped in braces behind the tag
-`TVX`, all lowercase, joined with underscores.
+The fully corrected plaintext is clean English. The warning near the end says the phrase is "never dig straight down", to be wrapped in braces behind the tag `TVX`, all lowercase, joined with underscores.
+
+## What I took from it
+
+- Flat item frequencies killed normal frequency analysis; the quadgram model did the heavy lifting.
+- A many-to-one mapping will happily cheat a pure n-gram score — the chi-square penalty was what kept the output from turning into e/t/s soup.
+- Multiple seeds agreeing is a good signal, but rare letters still needed a human reading the context.

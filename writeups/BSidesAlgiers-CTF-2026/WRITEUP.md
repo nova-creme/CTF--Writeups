@@ -510,7 +510,9 @@ legacy `libarray` parser, a ROP chain mmaps RWX at `0x13370000`, and the `PIX` c
 AES-NI stub that decrypts a UPX-packed ELF and memfd-execs it. Running that payload with
 password `unp4ck_th3_c0r3` produced `/tmp/.arv_*.jpg` whose OCR resembles
 `SHELLMATES{M3MFD_3X3C_TH3_LAST_FAULT_N3V3R_RAN}`. Every leet variant I tried was rejected,
-so the exact characters are still wrong.
+so the exact characters are still wrong. The exact lowercase flag was later recovered and
+is documented separately in [`writeup-old-and-not-reliable.md`](writeup-old-and-not-reliable.md):
+`shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}`.
 
 ### Patchwork
 Recovered the ten 32x32 patches from the client gradients (iDLG labels + DLG inversion, all

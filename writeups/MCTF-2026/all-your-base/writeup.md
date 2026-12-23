@@ -10,26 +10,19 @@ flag_format: "MCTF26{...}"
 
 # All Your Base Are Belong To Us
 
-## Summary
+## What the file actually was
 
-The challenge file `/home/novacreme/Downloads/galaxy/flag.txt` stores the flag encoded
-character-by-character across lines: line 1 is a unary count, and each following line is
-that character's ASCII value written in the base equal to its 1-based line number.
+Everything I needed was in `/home/novacreme/Downloads/galaxy/flag.txt`. I opened it expecting one
+blob to decode and got one character per line instead. The first line isn't a base at all — it's
+just a run of `1`s, and the length *is* the ASCII code: 77 of them, which gives `M`. Every line
+after that, line `N`, is that character's ASCII value written in base `N` and converted back to
+an integer. So line 2 is base 2, line 3 is base 3, and so on.
 
-## Solution
+## Reading the lines back
 
-### Step 1: Decode the unary line
-
-Line 1 holds a run of `1`s whose length is the ASCII code: 77 ones → `M`.
-
-### Step 2: Decode the base lines
-
-Each subsequent line `N` is the ASCII code of the flag character expressed in base N and
-converted back to an integer.
-
-### Step 3: Reassemble
-
-Prepend the `MCTF26{` prefix and append the closing brace, then join the decoded characters.
+Counting the ones for the first character took care of itself; `int(..., base)` did the rest.
+The decoded characters are the inside of the flag — `MCTF26{` goes on the front and the closing
+brace on the end.
 
 **Run (`cat` + python):**
 
@@ -53,3 +46,9 @@ print("".join(flag))
 ```
 MCTF26{v3Ry_b453D_t45k_w45Nt_1t}
 ```
+
+## What I took from it
+
+- Line 1 was unary, not another base — easy to miss if you assume every line follows the same rule.
+- `int(s, base)` already does the base-N conversion, so there was nothing to hand-roll.
+- The prefix and brace aren't in the file; they're just the wrapper around the decoded characters.

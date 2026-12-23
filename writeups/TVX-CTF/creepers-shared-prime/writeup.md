@@ -4,10 +4,7 @@
 **Files:** `public_keys.txt` (two moduli, `e = 65537`) and `ciphertext.txt`.
 **Flag:** `TVXCTF{the_creeper_reused_a_prime}`
 
-## Approach
-
-The two moduli share a prime factor. `gcd(nA, nB)` returns it, which factors
-`nA`, and then it is ordinary RSA decryption.
+"Parts from the same crafting table" told me the two moduli were built from a shared prime. If that's true, `gcd(nA, nB)` hands me the factor directly, which breaks `nA`, and then it's ordinary RSA decryption. I just ran it:
 
 ```python
 python3 -I - <<'EOF'
@@ -26,3 +23,8 @@ EOF
 ```
 
 Shared prime: `p = 1393796574908163946345982392040522705234977`.
+
+## What I took from it
+
+- Two moduli from the same source are always worth a `gcd` before anything fancier.
+- Once the factor fell out, `d = pow(e, -1, (p-1)*(q-1))` and a single modular exponentiation finished it.

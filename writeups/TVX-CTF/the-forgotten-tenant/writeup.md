@@ -9,25 +9,25 @@
 
 ---
 
-## 1. Overview
+## The setup
 
-A Q4 2024 cloud migration left an AWS tenant alive. We are given a forensic bundle
-containing two days of CloudTrail exports and an incident handoff note. The goal is to
-reconstruct the access path the original incident responders used, work out the exact
-S3 object key of the final evidence, and retrieve the flag.
+A Q4 2024 cloud migration left an AWS tenant alive. I got a forensic bundle with
+two days of CloudTrail exports and an incident handoff note. The job was to
+reconstruct the path the original responders used, work out the exact S3 object
+key, and pull the flag.
 
 The README makes the design explicit:
 
 > These are static exports. Reading them requires no AWS access. Using what you find in
 > them against the live environment does.
 
-So the bundle is the map; the live AWS account is the destination. Because the final key
-is split across two days of logs, the real puzzle is **reassembling the object key**, not
-guessing it.
+So the bundle is the map and the live AWS account is the destination. Because the
+final key is split across two days of logs, the real puzzle was **reassembling the
+object key**, not guessing it. I didn't have the scoped IAM credentials in the
+session, so I did everything I could offline and left the full CLI chain as a
+reproduction script rather than pretending I'd run it live.
 
----
-
-## 2. Artifacts
+## What's in the bundle
 
 ```
 forgotten-tenant-stage3-bundle.zip
@@ -49,9 +49,7 @@ Two IAM roles drive the privilege chain:
 - `tvx-forgotten-tenant-legacy-migration-role`
 - `tvx-forgotten-tenant-incident-response-role`
 
----
-
-## 3. Timeline reconstruction
+## Reading the timeline
 
 ### Day 1 — 2026-03-14 (`cloudtrail-2026-03-14.json`)
 
@@ -64,7 +62,7 @@ Two IAM roles drive the privilege chain:
 | 08:11:19 | `s3:CompleteMultipartUpload` | same | Confirms creation of the case folder **`case-ab5396cd`**. |
 | 08:40:55 | `s3:GetObject` | `…incident-response-role/jr-analyst-session` | Key `evidence.json` → **NoSuchKey**. Analyst guessed the bucket root. |
 
-Two critical facts fall out of day 1:
+Two critical facts fell out of day 1 for me:
 
 1. The legacy role is protected by an **`sts:ExternalId`** trust condition. The failed
    `unknown-caller` attempt proves the role is assumable, but only with the right
@@ -99,9 +97,7 @@ The note ties the two days together:
 - The 03-15 trail only shows the **upload sub-path**, not the case-folder prefix.
 - "Stitch the 03-14 case folder together with the 03-15 handoff sub-path."
 
----
-
-## 4. Key reconstruction
+## Stitching the key back together
 
 ```
 case folder (from 2026-03-14)     : case-ab5396cd
@@ -124,14 +120,12 @@ The two failed reads in the logs are the decoys:
 
 The correct key is the **concatenation** of the day-1 case folder and the day-2 sub-path.
 
----
-
-## 5. Intended access path
+## The access path I reconstructed
 
 The CloudTrail events reveal the full privilege-escalation chain used by the responders.
 Reproduce it with the player credentials and the migration archive bucket.
 
-### Step 1 — Enumerate the migration archive
+### Enumerating the migration archive
 
 The player user has scoped permissions. Start by looking at what is readable in the
 migration archive; this is where the `externalId` for the legacy role is stored.
@@ -143,10 +137,10 @@ aws s3 ls s3://tvx-forgotten-tenant-migration-archive-pro0hid4/ --recursive --re
 Look for a trust/role configuration, onboarding note, or migration manifest containing the
 `sts:ExternalId` value.
 
-### Step 2 — Assume the legacy migration role (needs ExternalId)
+### Assuming the legacy migration role
 
 The failed `unknown-caller` event confirms the role's trust policy requires
-`sts:ExternalId`. Supply the value recovered from step 1.
+`sts:ExternalId`. Supply the ExternalId recovered from the archive.
 
 ```bash
 aws sts assume-role \
@@ -159,7 +153,7 @@ aws sts assume-role \
 Export the returned temporary credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
 `AWS_SESSION_TOKEN`).
 
-### Step 3 — Escalate to the incident-response role
+### Escalating to the incident-response role
 
 The legacy role is trusted to assume the incident-response role (seen at 08:06:30 and
 13:02:40).
@@ -173,7 +167,7 @@ aws sts assume-role \
 
 Export the new credentials.
 
-### Step 4 — Read the stitched key
+### Reading the stitched key
 
 ```bash
 aws s3 cp \
@@ -181,7 +175,7 @@ aws s3 cp \
   - --region us-east-1
 ```
 
-### Step 5 — Extract the flag
+### Extracting the flag
 
 `evidence.json` contains the final evidence record and the flag:
 
@@ -189,9 +183,7 @@ aws s3 cp \
 TVX{Cl0ud_s3cur1ty}
 ```
 
----
-
-## 6. Full one-shot reproduction script
+## Full one-shot reproduction script
 
 ```bash
 #!/usr/bin/env bash
@@ -229,9 +221,7 @@ export AWS_SESSION_TOKEN=$(awk '{print $3}' <<<"$CREDS")
 aws s3 cp "s3://${FORENSICS}/case-ab5396cd/handoff-RYII91T48V/evidence.json" - --region "$REGION"
 ```
 
----
-
-## 7. Indicators of compromise / key facts
+## Indicators of compromise / key facts
 
 ```
 Account ID      : 400875701859
@@ -248,9 +238,7 @@ Handoff code    : RYII91T48V
 Evidence object : case-ab5396cd/handoff-RYII91T48V/evidence.json
 ```
 
----
-
-## 8. Lessons learned
+## What the logs taught me
 
 - **CloudTrail keys can lie by omission.** During a logging-pipeline migration, S3 object
   keys may be recorded relative to the upload path rather than the full key. Never trust a
@@ -265,9 +253,7 @@ Evidence object : case-ab5396cd/handoff-RYII91T48V/evidence.json
 - **Handoff notes are evidence.** The `RYII91T48V` code and the explicit instruction to
   stitch day 1 + day 2 is the puzzle's intended shortcut.
 
----
-
-## 9. Verification notes
+## Verification notes
 
 - The forensic bundle is fully solvable offline; all required identifiers are present in
   the two CloudTrail exports and the handoff note.
@@ -275,3 +261,9 @@ Evidence object : case-ab5396cd/handoff-RYII91T48V/evidence.json
   confirms the environment is live and that the player credentials / role chain are
   required to retrieve `evidence.json`.
 - The final flag is `TVX{Cl0ud_s3cur1ty}`.
+
+## What I took from it
+
+- The failed `unknown-caller` AssumeRole was the most useful event in the whole trail — it told me exactly what condition I had to satisfy.
+- Two failed `GetObject` calls with different error codes were the breadcrumbs to the right key, not noise.
+- Without live IAM credentials I could only reconstruct the chain and script it; that's an honest limit, not a solved-end-to-end claim.

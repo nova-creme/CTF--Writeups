@@ -11,40 +11,46 @@ author: "novacreme"
 
 # SnipSnip
 
-## Summary
+## What was left in the PNG
 
-A PNG screenshot (`snip_original.png`) that was cropped twice with an editor overwriting data in place instead of truncating the file (aCropalypse-style). After the valid image end (first `IEND` at offset `135789`) there are leftover deflate remnants of the pre-crop images. The remnants are decoded and the surviving shards are stitched into the final flag.
+`snip_original.png` is a screenshot that was cropped twice. The editor overwrote data in place instead of truncating the file — an aCropalypse-style mistake — so after the valid image ends there are leftover deflate remnants of the pre-crop images. That's where I went looking.
 
-## Solution
+## Finding the old image ends
 
-### Step 1: Locate the valid image end and leftovers
+I searched the raw bytes for `IEND`:
 
 ```bash
 python3 -c "import re; d=open('snip_original.png','rb').read(); print([m.start() for m in re.finditer(b'IEND', d)])"
 # [135789, 861870, 2074572]
 ```
 
-The first `IEND` at `135789` closes the valid PNG; the two later occurrences are leftover bytes from earlier revisions of the screenshot.
+The first `IEND` at `135789` closes the valid PNG. The two later ones are leftover bytes from earlier revisions of the screenshot.
 
-### Step 2: Extract the leftover deflate streams
+## Unzipping the leftovers
 
-The chunks after the first `IEND` belong to superseded revisions of the image. The chunk boundaries of the two leftovers are recovered, and each leftover is reinterpreted as a deflate stream whose bit offset is aligned to the stream start.
+The chunks after the first `IEND` belong to superseded revisions. I recovered the chunk boundaries of the two leftovers and reinterpreted each one as a deflate stream, taking care to align the bit offset to the stream start — that alignment was the fiddly bit.
 
-### Step 3: Rebuild the PNG rows and read the shards
+## Stitching the shards
 
-Decoding the two leftover streams yields the pre-crop images; the active shard in each revision is read off and combined:
+Decoding the two leftover streams gave me the pre-crop images. Each revision had an active shard, and they read:
 
 - Revision / active shard A: `L3m0n{31342dd6b4e3ebab`
 - Revision / active shard B: `5e4ef4f436884823}`
 
 Joining the two shards gives the full flag body.
 
-### Step 4: Assemble and verify
+## Assembling and verifying
 
-The two shard fragments are concatenated (flag prefix + flag body + closing brace) and the assembled key-code is confirmed against the ticket-booth binary.
+I concatenated the two fragments — flag prefix + flag body + closing brace — and confirmed the assembled key-code against the ticket-booth binary.
 
-## Flag
+## The flag
 
 ```
 L3m0n{31342dd6b4e3ebab5e4ef4f436884823}
 ```
+
+## What I took from it
+
+- Cropping with an in-place overwrite leaves the old image behind. The giveaway here was a second and third `IEND` sitting after the valid one.
+- The leftover chunks were still deflate streams; getting the bit offset aligned to each stream start was what made them decode.
+- Two shards from two revisions were enough — I just had to keep the prefix and closing brace in the right places.

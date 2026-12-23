@@ -11,13 +11,9 @@ author: "Buffy"
 
 # Phantom
 
-## Summary
+A Cowrie SSH honeypot log plus a pcap. A successful root login, then a Mirai-style dropper that pulls architecture-specific payloads, renames them to `robben`, and runs them.
 
-A Cowrie SSH honeypot log and pcap capture show a successful root login followed by a Mirai-style dropper that fetches architecture-specific payloads, renames them to `robben`, and executes them.
-
-## Solution
-
-### Step 1: Inspect Cowrie events
+## Reading the Cowrie events
 
 ```bash
 unzip -q Phantom.zip -d /tmp/phantom
@@ -35,9 +31,9 @@ PY
 - Command downloads from `http://198.51.100.7/...`.
 - Download event shows `destfile: /robben` ("Saved redir contents..." to robben).
 
-### Step 2: Count CPU builds
+## Counting the builds
 
-Extract build names from the pcap:
+I pulled the build names straight out of the pcap:
 
 ```bash
 strings /tmp/phantom/Phantom/capture.pcap | grep -oE '/bins/phantom\.[a-z0-9]+' | sort -u
@@ -53,7 +49,7 @@ Each command pattern: fetch `phantom.<arch>`, `cat phantom.<arch> >robben; chmod
 RxR{admin_198.51.100.7_robben_10}
 ```
 
-## Notes
+## What I took from it
 
-- The dropper uses wget/curl/tftp/ftpget across multiple architectures; the renamed execution name `robben` is consistent in pcap commands and Cowrie `destfile`.
-- Commands in the log are malicious; analysis was performed statically on the provided artifacts only.
+- The dropper uses wget/curl/tftp/ftpget across multiple architectures; the renamed execution name `robben` is consistent in the pcap commands and the Cowrie `destfile`.
+- The commands in the log are malicious — I did all of this statically on the provided artifacts only.

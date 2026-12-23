@@ -10,15 +10,11 @@ flag_format: "MCTF26{...}"
 
 # The Beaver
 
-## Summary
+## What the binary turned out to be
 
-The binary is a hand-rolled Turing machine interpreter. Its 16-entry transition table lives
-at a fixed offset, and the step count it's told to run is a ~290-bit constant — far too large
-to simulate directly.
-
-## Solution
-
-### Step 1: Inspect the binary
+It's a hand-rolled Turing machine interpreter. The 16-entry transition table sits at a fixed
+offset in the binary, and the step count it's told to run is enormous — the notes call it a
+~290-bit constant, far too large to simulate directly.
 
 ```bash
 file beaver; chmod +x beaver
@@ -26,7 +22,11 @@ readelf -lh beaver | head -40
 objdump -D -b binary -m i386:x86-64 --start-address=0x1000 --stop-address=0x160b -M intel beaver
 ```
 
-### Step 2: Brute-force simulation
+## The brute-force simulator
+
+First I wrote a direct simulator with the transition table copied out of the binary. It doubles
+the checkpoint interval (`nxt *= 2`) and caps the tape at `1<<26`, so it was useful for seeing
+what the machine actually did on small step counts.
 
 ```c
 #include <stdio.h>
@@ -50,10 +50,12 @@ int main(int c,char**v){
 gcc -O2 -o sim sim.c && ./sim 2000000000 | tail -40
 ```
 
-### Step 3: Closed-form fast-forward
+## The part I couldn't just simulate
 
-Built a closed-form "fast forward" model, validated against the brute-force simulator on
-small N, then applied it to the real (huge) step count.
+For the real step count I built a closed-form "fast forward": binary-search the counter value
+`m` reachable within the step limit, rebuild the tape for that `m`, simulate only the small
+remainder, then pack the tape bits into the flag bytes. The actual script isn't in my notes —
+all I kept was this comment sketching the method:
 
 ```python
 # binary-searches the counter value m reachable within the 290-bit step limit via
@@ -61,12 +63,20 @@ small N, then applied it to the real (huge) step count.
 # simulates the small remainder, and packs the resulting tape bits into the flag bytes.
 ```
 
-The predictor was checked against the brute-force simulator on ~50 random step counts before
-trusting it on the real (huge) limit; it matched exactly every time. Running it on the actual
-160-bit constant at 0x2030 produced the flag directly as the packed tape output.
+## Checking the fast-forward before trusting it
+
+I ran the predictor against the brute-force simulator on ~50 random step counts first. It matched
+exactly every time, which was the only reason I was willing to point it at the real limit. That
+run used the 160-bit constant at `0x2030` and produced the flag directly as the packed tape output.
 
 ## Flag
 
 ```
 MCTF26{Bu5y_Be4v3r_of_5_is_n0t_7h1s}
 ```
+
+## What I took from it
+
+- Recognising it as a Turing machine made the transition table the whole program.
+- The brute-force simulator wasn't the solution, but it was essential for validating the fast-forward model.
+- A ~290-bit step count means you need a closed-form shortcut, not a faster loop.

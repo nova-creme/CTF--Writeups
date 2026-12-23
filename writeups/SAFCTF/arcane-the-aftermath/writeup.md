@@ -3,7 +3,11 @@
 - **Category:** OSINT / Web recon
 - **Description:** Multi-hop investigation into a wiped corporate site to recover a secretly-preserved project.
 
-## Commands run (in order)
+This one ate most of my evening. The premise is a corporate site that got wiped, and somewhere in the rubble there's a project somebody quietly kept. I ended up hopping between an archive, a code-forge profile, a git history, a conference slide deck, a sealed-records form, and finally a crew keyring. Here's how it actually went.
+
+## Poking at the archived homepage
+
+The raw HTML of the "archived" homepage was the first thing I looked at, and the hidden comments gave up the original hostname (`www.piltover-tech.example`) plus the name of an archive partner, Hexvault. From there it was just following one lead into the next. A couple of things worth calling out while reading the command dump below: the git history had a `mirror` branch pushed *after* the archive date — that's where the interesting note was — and the whole signing story turned out to hinge on a decoy. The fingerprint matched `jynx`, not `jek` (a rotated/retired key that looks tempting). And the incident report was careful to say the mirror push was signed with an *unverified* Zaun Systems key, author initial "J" only, so I couldn't just take the signature at face value.
 
 ```bash
 # 1. View the "archived" homepage's raw HTML source for hidden comments
@@ -98,10 +102,18 @@ print(hashlib.sha256((sig + ':' + alias).encode()).hexdigest())
 
 curl -s http://54.72.82.22:8345/zaun/verify/4e5eb63f3bc6c28b2304a7c74647dcd6c354c08b6104e148298a129154f2796c.html
 ```
-→ `"VERIFIED ... ZS1-4E7B-9A2C → jynx"` — message from jynx plus the flag.
 
-## Flag
+That last request came back with `VERIFIED ... ZS1-4E7B-9A2C → jynx` — a message from jynx, and the flag sitting right there. Nice bit of design: every hop had exactly one piece of the next key, and the decoy alias was there specifically to punish you for matching on the name instead of the fingerprint.
+
+## The flag, in the end
 
 ```
 safctf{92890a18-9192-4627-b464-306797af13b0}
 ```
+
+## What I took from it
+
+- Raw HTML comments and PDF metadata are still one of the cheapest first moves on an "archived" site.
+- `git log --all -p` beats looking only at the checked-out branch; the `mirror` branch pushed after the archive date was the whole ballgame.
+- Match identities by fingerprint, not by plausible-looking name — `jek` was a decoy waiting to be picked.
+- When a form hashes a compound value client-side, read the JS and mirror the exact transform (uppercasing included) rather than guessing.

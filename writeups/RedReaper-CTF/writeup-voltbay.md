@@ -11,24 +11,20 @@ author: "Buffy"
 
 # VoltBay
 
-## Summary
+The pricing engine hands out a huge `primary_discount` at `ZERO_POINT` resonance, where `total_damping == primary_power`, and only lets the `REBATE-CLEANSE` rebate apply in that state. Put those together and a guest with 0 balance can settle a restricted Sovereign Quantum Processing Core for exactly 0.00 CR.
 
-VoltBay's rig pricing grants a massive `primary_discount` at `ZERO_POINT` resonance (when `total_damping == primary_power`) and allows the `REBATE-CLEANSE` flat rebate only in that state. By building a zero-point Sovereign rig and padding the net total to exactly 0.00 CR with a cheap accessory, a guest with 0 balance can fulfill the restricted Sovereign Quantum Processing Core.
+## Working out the pricing model
 
-## Solution
-
-### Step 1: Recon the pricing model
-
-The SPA exposes `/api/catalog`, `/api/promotions`, `/api/order/calculate`, `/api/order/checkout`. Key observations from `/api/order/calculate`:
+The SPA exposes `/api/catalog`, `/api/promotions`, `/api/order/calculate`, `/api/order/checkout`. From `/api/order/calculate`:
 
 - `ZERO_POINT` occurs when `total_damping == primary_power`.
 - At `ZERO_POINT`, `primary_discount` covers the full primary + coprocessor price.
 - `REBATE-CLEANSE` gives 350 CR off, requires `ZERO_POINT`, `min_subtotal 0`.
 - Checkout rejects negative totals: `"Negative total violation: Transaction balance cannot be negative"`.
 
-### Step 2: Build a zero-cost ZERO_POINT order
+## Building a zero-cost ZERO_POINT order
 
-Sovereign core is 500 MW / 100000 CR. Two Harmonic Phase Dampers give 500 MW damping, reaching `ZERO_POINT`. Tensor coprocessor is included in the discounted primary+coproc cost. REBATE-CLEANSE drops net to -25 CR; adding a 25 CR Optical Microfiber Neural Patch makes net exactly 0.00 CR.
+The Sovereign core is 500 MW / 100000 CR. Two Harmonic Phase Dampers give 500 MW of damping, which reaches `ZERO_POINT`. The Tensor coprocessor is included in the discounted primary+coproc cost. `REBATE-CLEANSE` takes the net down to -25 CR, and a 25 CR Optical Microfiber Neural Patch brings it back to exactly 0.00 CR without tripping the negative-total check.
 
 ```python
 #!/usr/bin/env python3
@@ -71,7 +67,7 @@ RxR{4825c081-3dd7-4cad-b988-88ef9d093bf4}
 RxR{4825c081-3dd7-4cad-b988-88ef9d093bf4}
 ```
 
-## Notes
+## What I took from it
 
 - Root cause: pricing trusts client-selected composition and applies a full primary+coprocessor discount at `ZERO_POINT` plus a stackable flat rebate, allowing a restricted high-value item to settle at 0 CR.
 - The negative-total guard exists but is bypassable by adding a cheap non-resonant accessory.

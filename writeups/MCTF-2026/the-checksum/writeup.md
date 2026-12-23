@@ -10,19 +10,12 @@ flag_format: "MCTF26{...}"
 
 # The checksum (PHP Module Tester)
 
-## Summary
+## Where the validation was weak
 
-Upload validation compares only the first 6 hex characters of the uploaded file's
-SHA-256 against a hardcoded value. A malicious PHP file was brute-forced until its
-SHA-256 prefix matched `test.php`'s checksum (`6b0c11`), then uploaded and executed.
-
-## Solution
-
-### Step 1: Identify the weak validation
-
-`allowed.php` lists approved modules and 6-character checksums. Downloading `test.php`
-and hashing it shows `sha256(file)[:6] == "6b0c11"`. The server source (recovered after
-code execution) confirms:
+Upload validation only compared the first 6 hex characters of the uploaded file's SHA-256 against
+a hardcoded value. I saw that `allowed.php` listed approved modules with 6-character checksums,
+and hashing the downloadable `test.php` gave `sha256(file)[:6] == "6b0c11"`. I only confirmed how
+the check worked for sure after I had code execution and pulled the server source:
 
 ```php
 $hash = hash_file("sha256", $tmpPath);
@@ -37,10 +30,13 @@ if (!isset($modules[$filename]) || $modules[$filename]["hash"] != $hash) {
 }
 ```
 
-Only 24 bits are checked, so a collision is easy to mine by appending a varying
-comment to a PHP webshell.
+Only 24 bits were being checked, so a collision was easy to mine by appending a varying comment
+to a PHP webshell.
 
-### Step 2: Mine a colliding payload, upload it, read the flag
+## Mining a colliding shell
+
+I brute-forced a nonce until the shell's SHA-256 started with `6b0c11`, uploaded it as `test.php`,
+and ran `cat /var/www/html/flag.txt` through it.
 
 ```python
 import hashlib, re, html, requests
@@ -74,3 +70,9 @@ MCTF26{cH3ck5uMM3d_4Nd_phpwned}
 ```
 MCTF26{cH3ck5uMM3d_4Nd_phpwned}
 ```
+
+## What I took from it
+
+- Six hex characters of a SHA-256 is only 24 bits — that's brute-forceable in a loop.
+- The uploaded filename (`test.php`) had to match an approved module, so the collision had to be mined for that exact name.
+- Pulling the server source after code execution confirmed the behaviour I'd inferred from the outside.

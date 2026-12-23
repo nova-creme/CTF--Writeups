@@ -10,25 +10,19 @@ flag_format: "MCTF26{...}"
 
 # The Fishy Board
 
-## Summary
+## The page is a chess UI, but the interesting part is hidden
 
-A steganography challenge disguised as a wizard chess service (`ahaz://fishy-board`, port 8000). A hidden `/ai` endpoint takes a base64 list of packed 16-bit chess moves and, for each `turn`, leaks one octal digit of the flag. Grouping three digits per character reveals `MCTF26{S0M3_CH3K3R5}`.
-
-## Solution
-
-### Step 1: Reach the service and locate the oracle
-
-The challenge service was reachable at `http://10.240.3.242:8000` (transport alias `ahaz://fishy-board`, port 8000).
+The service was up at `http://10.240.3.242:8000` (the transport alias in the brief was `ahaz://fishy-board`, port 8000). First thing I did was pull the root:
 
 ```bash
 curl -s -m 10 http://10.240.3.242:8000/
 ```
 
-The page served is the wizard-chess UI; the flag-bearing oracle is the hidden `/ai` endpoint.
+That gave me the wizard-chess front end. The actual flag-bearing piece isn't linked anywhere obvious — it's a hidden `/ai` endpoint sitting behind the UI, and that oracle is where the whole challenge lives.
 
-### Step 2: Understand the move encoding and find the oracle behaviour
+## How a move is packed
 
-Each move is packed as a 16-bit little-endian value:
+Each move is a 16-bit little-endian value:
 
 ```
 bits 0-3   source file   (fx + 1)
@@ -37,17 +31,17 @@ bits 8-11  target file   (tx + 1)
 bits 12-15 target rank   (ty + 1)
 ```
 
-The move list is base64-encoded and sent to the oracle:
+The list goes out base64-encoded:
 
 ```bash
 curl -s -m 10 "http://10.240.3.242:8000/ai?moves=<BASE64_MOVES>&turn=0"
 ```
 
-Probing with eight moves whose target files are `a`–`h` (arbitrary sources) makes the endpoint return a small integer — one octal digit of the hidden data — for each requested `turn`.
+I probed with eight moves whose target files are `a`–`h` (sources can be whatever). For each requested `turn`, the endpoint returns a small integer — one octal digit of the hidden data.
 
-### Step 3: Extract and decode the octal stream
+## Pulling the octal stream out
 
-Every three leaked digits form one ASCII character in octal. Sixty turns cover the full 20-character flag; the pattern then repeats.
+Three leaked digits make one ASCII character in octal. Sixty turns cover the whole 20-character flag and then the pattern starts over, so there's no need to go further.
 
 ```python
 import base64, struct, requests
@@ -74,14 +68,18 @@ flag = "".join(
 print(flag)
 ```
 
-The first triples decode as `1,1,5 → 0o115 → 'M'`, `1,0,3 → 0o103 → 'C'`, `1,2,4 → 0o124 → 'T'`, and so on.
+The first few triples fall out as `1,1,5 → 0o115 → 'M'`, `1,0,3 → 0o103 → 'C'`, `1,2,4 → 0o124 → 'T'`, and it keeps going from there.
 
-### Step 4: Submit
+I submitted it through `POST /api/v1/challenges/attempt` for challenge 17; CTFd came back `{"status": "correct"}`.
 
-Submitted via `POST /api/v1/challenges/attempt` for challenge 17; CTFd returned `{"status": "correct"}`.
-
-## Flag
+## The flag
 
 ```
 MCTF26{S0M3_CH3K3R5}
 ```
+
+## What I took from it
+
+- The visible UI was the disguise; the hidden `/ai` endpoint was the oracle.
+- When a server returns a single small integer, check whether it's a base-N digit before assuming it's a boolean.
+- Eight probe moves with distinct target files were enough to pull one digit per turn — no need to fully reconstruct the game logic.

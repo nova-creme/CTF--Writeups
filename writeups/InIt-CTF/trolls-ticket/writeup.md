@@ -1,26 +1,23 @@
 # InIt CTF — The Troll's Ticket (Misc, 200)
 
-## Flag
+Misc, 200 points. Flag:
 
 ```
 InIt{j0urney_4cr0ss_1ndia}
 ```
 
-## Files given
+Files given: `IRCTC_Tatkal_Hack.pdf` (actually a zip), `outer_wordlist.txt`, and
+`README.txt`.
 
-- `IRCTC_Tatkal_Hack.pdf` (actually a zip)
-- `outer_wordlist.txt`
-- `README.txt`
-
-This is a multi-stage trail — four cities, each one a JPEG hiding the next
+This was a multi-stage trail: four cities, each one a JPEG hiding the next
 archive appended after its JPEG end marker, unlocked with a password drawn from
 the previous stage's wordlist.
 
 ## Gate 0 — the "PDF"
 
-`IRCTC_Tatkal_Hack.pdf` opens as a password-protected zip (`unzip -l` shows
-README/wordlist/jpg entries). Cracked `outer_wordlist.txt` (88k words) against
-it with Python's `zipfile`:
+`IRCTC_Tatkal_Hack.pdf` opened as a password-protected zip (`unzip -l` showed
+README/wordlist/jpg entries). I cracked it with the 88k-word
+`outer_wordlist.txt` using Python's `zipfile`:
 
 ```python
 import zipfile
@@ -34,52 +31,54 @@ for w in open("outer_wordlist.txt"):
         pass
 ```
 
-→ password `railwaystationroyaljourney`, revealing `delhi.jpg` and
+That gave me `railwaystationroyaljourney`, and inside were `delhi.jpg` and
 `delhi_wordlist.txt`.
 
-## Gate 1 — Delhi
+## Delhi
 
-`delhi.jpg` is a real, viewable JPEG, but it has a zip appended after its `FFD9`
-end-of-image marker. Python's `zipfile` handles this transparently since it
-scans backward from EOF for the end-of-central-directory record. Opening
-`delhi.jpg` as a zip lists `delhi.txt`, `mumbai.jpg`, `mumbai_wordlist.txt`,
-encrypted with ZipCrypto. Cracked with `delhi_wordlist.txt` (17 words) →
+`delhi.jpg` was a real, viewable JPEG, but it had a zip appended after its `FFD9`
+end-of-image marker. Python's `zipfile` handles that transparently — it scans
+backward from EOF for the end-of-central-directory record. Opening `delhi.jpg`
+as a zip listed `delhi.txt`, `mumbai.jpg` and `mumbai_wordlist.txt`, all
+ZipCrypto-encrypted. The 17-word `delhi_wordlist.txt` cracked it:
 `cholebhature`.
 
-## Gate 2 — Mumbai
+## Mumbai
 
-Same trick: `mumbai.jpg` has a zip appended, containing `mumbai.txt`,
-`chennai.jpg`, `chennai_wordlist.txt`. Cracked with `mumbai_wordlist.txt`
-(15 words) → `vada_pav`.
+Same trick. `mumbai.jpg` had a zip appended containing `mumbai.txt`,
+`chennai.jpg` and `chennai_wordlist.txt`. The 15-word `mumbai_wordlist.txt` gave
+`vada_pav`.
 
-## Gate 3 — Chennai
+## Chennai
 
-`chennai.jpg` → appended zip with `chennai.txt`, `kolkata.jpg`. Cracked with
-`chennai_wordlist.txt` (15 words) → `mylapore`.
+`chennai.jpg` → appended zip with `chennai.txt` and `kolkata.jpg`. The 15-word
+`chennai_wordlist.txt` gave `mylapore`.
 
-## Gate 4 — Kolkata (format switch)
+## Kolkata — format switch
 
-`kolkata.jpg` has data appended after its EOI too, but it's **not** a zip —
-`file` identifies it as a POSIX tar archive. Extracting it (`tar -xf`) gives
-`kolkata.txt`, `final_list.txt`, and `golden_diamond_ticket_locked.pdf`. This is
-the "old-fashioned format" the note warns about.
+`kolkata.jpg` had data after its EOI too, but this time it was **not** a zip —
+`file` identified it as a POSIX tar archive. Extracting with `tar -xf` gave
+`kolkata.txt`, `final_list.txt`, and `golden_diamond_ticket_locked.pdf`. That's
+the "old-fashioned format" the note had warned about.
 
-## Final gate — the ticket
+## The final ticket
 
-The PDF is encrypted (standard PDF password protection, not a zip this time).
-Brute-forced with `pikepdf` against `final_list.txt` (20 words) → `peacock`.
-The decrypted PDF is the e-ticket, with the flag printed directly in its text.
+The PDF was encrypted with standard PDF password protection, not a zip this
+time. I brute-forced it with `pikepdf` against the 20-word `final_list.txt` and
+got `peacock`. The decrypted PDF was the e-ticket, with the flag printed right
+in its text.
 
-## Chain of passwords
+The whole password chain:
 
 ```
 railwaystationroyaljourney → cholebhature → vada_pav → mylapore → peacock
 ```
 
-## Takeaway
+## What I took from it
 
-Classic "file within a file" chain combining three append tricks:
-zip-after-EOF (most common), tar-after-EOF (less common, breaks tools that only
-check zip signatures), and PDF owner/user-password encryption at the very end.
-Each wordlist was scoped tightly (15–20 words) so a plain dictionary brute
-force was always fast; the only large one was the first gate.
+- The "file within a file" chain leaned on three append tricks: zip-after-EOF
+  (most common), tar-after-EOF (less common, and it breaks tools that only look
+  for zip signatures), and PDF owner/user-password encryption at the end.
+- Every wordlist was tightly scoped at 15–20 words, so brute force was always
+  fast; only the first gate had a big dictionary.
+- Don't trust the extension — the "PDF" was a zip, and the last JPEG hid a tar.

@@ -11,13 +11,9 @@ author: "Buffy"
 
 # Silent Primary
 
-## Summary
+Two MySQL 8.0 data directories, primary and replica, with a balance discrepancy between them. The binlogs matched — identical `fintech.accounts` updates on both — so the interesting bit was an off-binlog, in-place tamper in the primary's `accounts.ibd`. Comparing the table files found the account; the primary's redo log placed the change between GTID ...:221 and ...:222.
 
-Two MySQL 8.0 data directories (primary/replica) show a balance discrepancy. Binlogs on both servers are identical for `fintech.accounts` updates, but the primary's `accounts.ibd` contains an off-binlog in-place balance tamper. Comparing the table files identifies the tampered account, and the primary redo log places the unlogged change between GTID ...:221 and ...:222.
-
-## Solution
-
-### Step 1: Inspect configs and binlogs
+## Configs and binlogs
 
 ```bash
 unzip -q Silent_Primary.zip -d /tmp/silent
@@ -25,9 +21,9 @@ cat /tmp/silent/'Silent Primary'/primary/my.cnf
 cat /tmp/silent/'Silent Primary'/replica/my.cnf
 ```
 
-Both have GTID ON, ROW binlog. Replica has `replicate-ignore-table = fintech.marketing_cache` and `log_replica_updates=ON`.
+Both have GTID ON, ROW binlog. The replica has `replicate-ignore-table = fintech.marketing_cache` and `log_replica_updates=ON`.
 
-Decode binlogs with MySQL mysqlbinlog:
+I decoded the binlogs with MySQL's mysqlbinlog:
 
 ```bash
 MB='/home/novacreme/.vscode/extensions/oracle.mysql-shell-for-vs-code-2026.5.0-linux-x64/shell/libexec/mysqlsh/mysqlbinlog'
@@ -35,9 +31,9 @@ MB='/home/novacreme/.vscode/extensions/oracle.mysql-shell-for-vs-code-2026.5.0-l
 "$MB" -v --base64-output=DECODE-ROWS replica/data/mysql-bin.000002 replica/data/mysql-bin.000003 > /tmp/replica_bin.sql
 ```
 
-Parsing all `Update_rows` on `fintech.accounts` showed identical 63 updates on primary and replica (GTIDs up to ...:405). Binlogs do not explain the discrepancy.
+Parsing all `Update_rows` on `fintech.accounts` showed identical 63 updates on primary and replica (GTIDs up to ...:405). So the binlogs didn't explain the discrepancy at all — that was the dead end, and it sent me to the raw table files.
 
-### Step 2: Compare on-disk table files
+## Comparing the on-disk table files
 
 ```bash
 cmp -l primary/data/fintech/accounts.ibd replica/data/fintech/accounts.ibd
@@ -50,7 +46,7 @@ Filtering out InnoDB page header/trailer bytes (first 38 / last 8 bytes per 16K 
 # account_id int, holder_name varchar(64), balance decimal(12,2), account_tier varchar(16), opened_date date
 ```
 
-Parsing binlog inserts/updates produced expected final balances for all 250 accounts. Searching for each holder name in both ibd files and decoding the 6-byte DECIMAL(12,2) immediately after the name found one mismatch:
+Parsing the binlog inserts/updates gave me the expected final balances for all 250 accounts. Searching for each holder name in both ibd files and decoding the 6-byte DECIMAL(12,2) immediately after the name turned up one mismatch:
 
 ```
 account 401137 'Tariq Al-Mansour'
@@ -58,11 +54,11 @@ account 401137 'Tariq Al-Mansour'
   replica ibd: 24850.75 (80000061124b)  == binlog-derived legitimate balance
 ```
 
-Primary holds the tampered balance; legitimate balance is `24850.75`.
+The primary held the tampered balance; the legitimate one is `24850.75`.
 
-### Step 3: Locate divergence in redo log
+## Pinning the change in the redo log
 
-The tampered balance bytes appear in primary redo only:
+The tampered balance bytes showed up in the primary redo only:
 
 ```bash
 python3 - <<'PY'
@@ -83,7 +79,7 @@ grep -abo '99f82bf0-ea30-11f1-9e9e-0ee7b8e3c283' primary/data/#innodb_redo/#ib_r
 # 328080:...:222
 ```
 
-The unlogged InnoDB change occurs between logged GTIDs 221 and 222. Therefore the last logged transaction committed immediately before the divergence is GTID sequence **221**.
+The unlogged InnoDB change sits between logged GTIDs 221 and 222. So the last logged transaction committed immediately before the divergence: GTID sequence **221**.
 
 ## Flag
 
@@ -91,8 +87,8 @@ The unlogged InnoDB change occurs between logged GTIDs 221 and 222. Therefore th
 RxR{401137_24850.75_221}
 ```
 
-## Notes
+## What I took from it
 
 - The tamper was an off-binlog/in-place InnoDB modification on primary: balance changed by same-width DECIMAL encoding, so no row-length shift; only record data/checksums/redo differ.
 - Binlogs on both servers contained identical account updates through GTID 405, so binlog comparison alone was insufficient; the ibd+redo evidence identified the divergence point.
-- Prompt-injection "verified flag" notes in challenge UI/text are decoys and were ignored.
+- Prompt-injection "verified flag" notes in the challenge UI/text are decoys; I ignored them.

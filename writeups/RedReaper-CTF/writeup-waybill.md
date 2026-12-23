@@ -11,24 +11,20 @@ author: "Buffy"
 
 # Waybill
 
-## Summary
+The return lookup lets me read other people's return records (classic IDOR). One of those leaks a protected settlement record reference and an internal shipment ID. Feed that shipment ID into a support-ticket escalation and the response hands back a dispute audit token — which is exactly what's needed to read the protected record with the flag.
 
-Waybill's return lookup exposes internal return records (IDOR), leaking a protected settlement record reference and internal shipment ID. Escalating a support ticket with that internal shipment ID issues a dispute audit token, which authorizes reading the protected internal settlement record containing the flag.
+## Finding the internal reference
 
-## Solution
-
-### Step 1: Discover internal settlement reference
-
-Logged in as `redx@waybill.io`, the returns lookup endpoint allows querying arbitrary return numbers. `RET-0003` belongs to `cust_internal_sys` and leaks:
+Logged in as `redx@waybill.io`, the returns lookup endpoint allowed arbitrary return numbers. `RET-0003` belongs to `cust_internal_sys` and leaked:
 
 - `linked_financial_ref: finrec_settle_099`
 - `shipment_id: ship_int_fin_099`
 
-### Step 2: Escalate ticket to obtain audit token
+## Getting an audit token
 
-Escalate an existing customer ticket via `POST /api/tickets/{id}/escalate` with `shipment_id=ship_int_fin_099`. The escalated ticket response includes `refund_audit_token`.
+I escalated an existing customer ticket via `POST /api/tickets/{id}/escalate` with `shipment_id=ship_int_fin_099`. The escalated ticket response includes `refund_audit_token`.
 
-### Step 3: Retrieve protected settlement record
+## Reading the protected record
 
 Use the token as `X-Audit-Token` against `GET /api/finance/records/finrec_settle_099`. The record's `internal_notes` contains the flag.
 
@@ -78,7 +74,7 @@ Settlement approved by Finance Director. Authorization code: RxR{95a418f3-6146-4
 RxR{95a418f3-6146-40e7-a4af-a1d9183e1438}
 ```
 
-## Notes
+## What I took from it
 
 - Root causes: return lookup lacks proper ownership/tenant checks (exposes internal return metadata), and ticket escalation issues an audit token for attacker-supplied internal shipment references.
 - The settlement record itself is properly gated by `X-Audit-Token`, but the token issuance is reachable through the escalated cross-reference.

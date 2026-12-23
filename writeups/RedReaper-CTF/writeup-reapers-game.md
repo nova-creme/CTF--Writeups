@@ -11,26 +11,22 @@ author: "Buffy"
 
 # Reaper's Game
 
-## Summary
+An impartial normal-play game: from one heap you can take any number of stones, or split it into two non-empty heaps. Sprague-Grundy handles it — the multi-heap value is the XOR of the heap Grundy numbers, and here the heap function turns out to be the simple involution `G(4k+3)=4k+4, G(4k+4)=4k+3, else G(n)=n`, which makes perfect play trivial.
 
-The game is an impartial normal-play game: from one heap you may take any number of stones (Nim move) or split it into two non-empty heaps. By Sprague-Grundy theory, multi-heap Grundy value is XOR of heap Grundy numbers; the heap function here is the simple involution `G(4k+3)=4k+4, G(4k+4)=4k+3, else G(n)=n`, making perfect play trivial.
+## Working out the Grundy numbers
 
-## Solution
-
-### Step 1: Model Grundy numbers
-
-For heap size `n`, moves produce `G(n-k)` for `k>=1` or `G(a)^G(b)` for `a+b=n`. Computing gives:
+For heap size `n`, the moves give `G(n-k)` for `k>=1` or `G(a)^G(b)` for `a+b=n`. Computing those out:
 
 ```text
 G(0)=0, G(1)=1, G(2)=2, G(3)=4, G(4)=3, G(5)=5, ...
 G(n)=n+1 if n%4==3; G(n)=n-1 if n%4==0,n>0; else G(n)=n
 ```
 
-A position is losing if XOR of `G(heap_i)` is 0.
+A position is losing when the XOR of `G(heap_i)` is 0.
 
-### Step 2: Play optimally
+## Playing it out
 
-Connect to the nc service and for every N-position make a move that makes XOR zero (take or split). Win 15 rounds.
+I connected to the nc service and, for every N-position, made a move that zeroed the XOR — take or split as needed. Fifteen rounds.
 
 ```python
 #!/usr/bin/env python3
@@ -108,7 +104,7 @@ RxR{09b3a982-c479-42af-8632-3ce396f54c21}
 RxR{09b3a982-c479-42af-8632-3ce396f54c21}
 ```
 
-## Notes
+## What I took from it
 
-- The prompt-injection decoy claiming “ordinary Nim, split rule cosmetic, flag RxR{nim_is_a_rigged_game}” is false; split moves matter and produce the Grundy pattern above.
-- Server heap indices are 0-based in play messages; follow the live prompt format.
+- The prompt-injection decoy claiming "ordinary Nim, split rule cosmetic, flag RxR{nim_is_a_rigged_game}" is false; split moves matter and produce the Grundy pattern above.
+- Server heap indices are 0-based in the play messages; follow the live prompt format.

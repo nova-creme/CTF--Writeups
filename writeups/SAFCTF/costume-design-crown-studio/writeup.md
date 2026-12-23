@@ -4,21 +4,20 @@
 - **Source:** reconstructed from `Documents/CTF-SOLNS.odt` (original solve notes)
 - **Flag:** `Flag recovered during the original solve; value not recorded`
 
-## Objective
+I'm rebuilding this one from my old `Documents/CTF-SOLNS.odt` notes, so it's thinner than I'd like — in particular, I never recorded the flag value. The objective was to abuse an Active Directory Certificate Services enrollment path to authenticate as another user and get the flag out of that context.
 
-Abuse an Active Directory Certificate Services enrollment path to authenticate as another user and recover the flag.
+## What I did
 
-## Solution path
+The approach was the usual AD CS enumeration: I went through the certificate authority, the certificate templates, and the enrollment permissions to see what I was allowed to request. The useful find was a template that let me supply the subject/UPN myself, so I requested a certificate for `archivist@orchard.test`. Authenticating with that issued certificate dropped me into the target user's context, and the flag was there to recover.
 
-1. Enumerated the certificate authority, certificate templates and enrollment permissions.
-2. Found a template that allowed the subject/UPN to be supplied and requested a certificate for `archivist@orchard.test`.
-3. Authenticated with the issued certificate and accessed the target user context.
-4. Recovered the flag from that context (exact value was not preserved in the original notes).
+I want to be clear about the gap: the flag came out of that context during the original solve, but the exact value wasn't preserved in my notes. I'm not going to put a made-up string in its place.
 
 ## Result
 
 `Flag recovered during the original solve; value not recorded`
 
-## Key lesson
+## What I took from it
 
-For AD CS CTFs, enumerate CAs, templates, enrollment rights, subject/UPN supply behavior, EKUs and authentication-capable certificates. A vulnerable template converts enrollment into domain authentication as another identity.
+- For AD CS challenges I enumerate CAs, templates, enrollment rights, subject/UPN supply behavior, EKUs, and which certificates can actually authenticate.
+- A template that lets you choose the subject/UPN is the whole prize — it turns enrollment into domain authentication as another identity.
+- Keep the flag value in the notes, not just the fact that you found it.

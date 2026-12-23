@@ -10,38 +10,34 @@ flag_format: "MCTF26{...}"
 
 # The Industries (I)
 
-## Summary
+## The role cookie was just base64
 
-The Flask site put the user's role in a plain base64 cookie. Setting the cookie to
-base64("admin") unlocked `/admin`, and the flag was split across two HTML comments:
-the prefix in `/history` and the suffix in `/admin`.
+The homepage handed out `Set-Cookie: role=Z3Vlc3Q=`, which is base64 for `guest`. There was no signature and no server-side secret — the comment in the navigation spelled out that admin API access still hung off that same link. So I replaced the value with `YWRtaW4=` (base64 of `admin`) and hit `/admin` again. It went from 403 to 200. That was the whole auth bypass.
 
-## Solution
+## The flag was in two pieces
 
-### Step 1: Forge the role cookie
-
-The homepage set `Set-Cookie: role=Z3Vlc3Q=` (base64 of `guest`). The navigation
-comment hinted that admin API access still depended on that link. Replacing the
-cookie with `YWRtaW4=` (base64 of `admin`) changes `/admin` from 403 to 200.
-
-### Step 2: Combine the two comment halves
-
-`/history` contains:
+Once I was in, the flag wasn't sitting in one place. `/history` had it in an HTML comment:
 
 ```html
 <!-- ... I'll just leave half of my password here ... MCTF26{w3Lc0m3_ -->
 ```
 
-`/admin` (with the forged cookie) contains:
+The other half was in `/admin`:
 
 ```html
 <div class="flag">t0_Th3_Gu1ld}</div>
 ```
 
-Concatenating them gives the flag.
+The comment even says "I'll just leave half of my password here" — cheeky, but it tells you exactly what to look for. Concatenate the two halves and you've got the flag.
 
-## Flag
+## The flag
 
 ```
 MCTF26{w3Lc0m3_t0_Th3_Gu1ld}
 ```
+
+## What I took from it
+
+- Decode cookies before assuming they're signed; `guest`/`admin` in plain base64 is an invitation.
+- Read the HTML comments — half the flag was in one on `/history`, and the nav comment pointed at the role cookie.
+- When a page says "half," go find the other half instead of staring at the first one.

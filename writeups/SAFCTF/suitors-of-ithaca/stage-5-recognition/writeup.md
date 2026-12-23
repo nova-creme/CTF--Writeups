@@ -2,7 +2,9 @@
 
 **Flag:** `safctf{recognition_e5}`
 
-## Commands run
+I had three places to confirm the identity: the git commit author, the marketplace listing and the WHOIS history. Here is the chain I followed.
+
+## Following the handles by hand
 
 ```bash
 # Argonaut — search by email found in git commit author field
@@ -30,3 +32,9 @@ curl -s -X POST http://54.72.82.22:8098/recognition \
   -d "domain=nostos-labs.example"
 ```
 → `"Recognized. Every artefact points to the same person."` + flag.
+
+## What I took from it
+
+- One handle is weak evidence; the same name in three independent systems is convincing.
+- WHOIS history beat the current redacted record, so I looked at both.
+- The submission wanted all three facts together, not just the name.

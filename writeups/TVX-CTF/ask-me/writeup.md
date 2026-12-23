@@ -4,21 +4,15 @@
 **File:** `ASK_ME.zip`
 **Flag:** `TVX{45C11_C0D3_15_U53FU11}`
 
-## Contents
-
-Eight screenshots (`1.png` to `8.png`) and `FLAG.7z` (encrypted; it contains `FLAG.png`).
+Inside the zip I got eight screenshots (`1.png` to `8.png`) and `FLAG.7z`, encrypted, with `FLAG.png` inside it. Unpack and list first:
 
 ```bash
 mkdir -p /home/claude/askme/x && cd /home/claude/askme && cp /mnt/user-data/uploads/54536b12-1794569411900_ASK_ME.zip a.zip && unzip -l a.zip; unzip -o -q a.zip -d x; find x -type f | head -50
 ```
 
-## Dead ends (all clean, kept so you know what was ruled out)
+## Things I tried that went nowhere
 
-PNG chunk and trailing-data scan, zip comments and extra fields, 7z header and
-filename listing, bit-plane/LSB scans across channels and orders for magic bytes
-and printable text, brightened versions of the dark screenshots, a high-pass
-filter looking for faint overlays, and a hunt for near-white text clusters
-outside the HUD.
+I did the whole sweep before the hint sank in: PNG chunk and trailing-data scan, zip comments and extra fields, 7z header and filename listing, bit-plane/LSB scans across channels and orders for magic bytes and printable text, brightened versions of the dark screenshots, a high-pass filter looking for faint overlays, and a hunt for near-white text clusters outside the HUD. All clean — I kept it so you know what was actually ruled out.
 
 ```bash
 cd "/home/claude/askme/x/ASK ME" && which 7z 7za 7zr exiftool zsteg binwalk pngcheck 2>/dev/null; file *
@@ -39,20 +33,16 @@ for n in [3,5,6,7,8]:
 EOF
 ```
 
-## The key
+## Where the key actually was
 
-Every screenshot's hotbar holds a stack of 64 diamonds plus a second diamond
-stack with a varying count. Zooming in on the hotbars gave the counts in
-screenshot order: `6, (none), 15, 53, 14, 36, 9, 20`. The character is
-`chr(64 + count)`, where 64 is the other stack:
+Every screenshot's hotbar holds a stack of 64 diamonds plus a second diamond stack with a varying count. Zooming in on the hotbars gave the counts in screenshot order: `6, (none), 15, 53, 14, 36, 9, 20`. The character is `chr(64 + count)`, where 64 is the other stack:
 
 | Shot | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |------|---|---|---|---|---|---|---|---|
 | Count | 6 | 0 | 15 | 53 | 14 | 36 | 9 | 20 |
 | Char | F | @ | O | u | N | d | I | T |
 
-So the password is **F@OuNdIT** ("Found IT", with `@` for the space). Screenshot 2
-has no second stack, so its count is 0 and the character is `@`.
+So the password is **F@OuNdIT** ("Found IT", with `@` for the space). Screenshot 2 has no second stack, so its count is 0 and the character is `@`.
 
 ```python
 # crop and enlarge all hotbars (and count labels) to read the digits
@@ -69,12 +59,9 @@ out.save('hotbars.png')
 EOF
 ```
 
-## Password check script (`try7z.py`)
+## Getting the password checker to tell me the truth
 
-The first attempt used `readall()`, which does not exist in this py7zr version,
-so early guesses (including ASK ME, askme, FOUNDIT variants) produced meaningless
-failures. I calibrated against a known-good encrypted archive first and then used
-`extractall`:
+My first attempt used `readall()`, which does not exist in this py7zr version, so early guesses (including ASK ME, askme, FOUNDIT variants) produced meaningless failures. I calibrated against a known-good encrypted archive first and then used `extractall`:
 
 ```python
 import py7zr, sys, tempfile, os
@@ -98,9 +85,7 @@ cd /home/claude/test7z && python3 -I /home/claude/scripts/try7z.py /home/claude/
 cd /home/claude/test7z && python3 -I /home/claude/scripts/brute.py
 ```
 
-`brute.py` tried `F` + every printable character + `OuNdIT`, and `FOuNdIT` + every
-printable character, in parallel with `ProcessPoolExecutor`. It hit `F@OuNdIT` in
-about three seconds.
+`brute.py` tried `F` + every printable character + `OuNdIT`, and `FOuNdIT` + every printable character, in parallel with `ProcessPoolExecutor`. It hit `F@OuNdIT` in about three seconds.
 
 ```bash
 # view the extracted image, then enlarge the sign
@@ -110,7 +95,10 @@ im=Image.open('/tmp/x7z_arm6uib4/FLAG.png').convert('RGB').crop((775,445,1135,63
 im.resize((im.width*4,im.height*4),Image.NEAREST).save('sign.png')"
 ```
 
-`FLAG.png` shows a sign reading `TVX{` / `45C11_` / `C0D3_15` / `U53FU11}`:
-leetspeak for "ASCII code is useful", keeping the challenge's own spelling
-"USEFULL". The font draws the braces like parentheses, and the `0` in `C0D3` has
-a slash through it, so it is a zero.
+`FLAG.png` shows a sign reading `TVX{` / `45C11_` / `C0D3_15` / `U53FU11}`: leetspeak for "ASCII code is useful", keeping the challenge's own spelling "USEFULL". The font draws the braces like parentheses, and the `0` in `C0D3` has a slash through it, so it is a zero.
+
+## What I took from it
+
+- "In plain sight" meant the screenshots themselves, not metadata — the hotbar diamond counts were the whole key.
+- Verify a password-checking helper before trusting any "wrong password" result; mine was a library API bug, not a bad guess.
+- When one character is unknown, brute-forcing just that slot beat guessing full phrases.

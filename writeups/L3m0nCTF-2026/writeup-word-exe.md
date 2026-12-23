@@ -11,13 +11,11 @@ author: "novacreme"
 
 # WORD.EXE
 
-## Summary
+## What the captures were
 
-Two packet captures from a Counter-Strike LAN match: `forsaken_pc.pcapng` (player PC) and `server_recording.pcapng` (clean server-side reference). The covert channel is the USB HID keyboard: the PC's `pc_keycode = reference_keycode + ord(char) (mod 256)`.
+Two packet captures from a Counter-Strike LAN match: `forsaken_pc.pcapng` from the player's PC and `server_recording.pcapng` as a clean server-side reference. The covert channel turned out to be the USB HID keyboard — the PC's keycode is the reference keycode plus the character code, mod 256: `pc_keycode = reference_keycode + ord(char) (mod 256)`.
 
-## Solution
-
-### Step 1: Triage
+I started with the usual triage:
 
 ```bash
 file word.exe word
@@ -25,19 +23,27 @@ strings -n 6 word | grep -i -E "L3m0n|pass|flag|secret|ticket"
 xxd transmission.wav | head -12
 ```
 
-### Step 2: Diff the keyboard reports
+## The decoy in the HTTP traffic
 
-No tshark available, so the pcapng blocks and USBPcap header are parsed by hand. Compare the 8-byte HID keyboard reports between the PC capture and the server reference; 40 of 1216 reports differ, 25 with a changed keycode (the rest are shift/reserved noise).
+There's an HTTP POST in the PC capture with `cmd=flag&data=TDNtMG57bjB0X3RoM19mbDRnX2gzcjN9`. That base64-decodes to `L3m0n{n0t_th3_fl4g_h3r3}` — bait, not the flag.
+
+## Diffing the keyboard reports by hand
+
+No `tshark` available, so I parsed the pcapng blocks and the USBPcap header myself. Comparing the 8-byte HID keyboard reports between the PC capture and the server reference, 40 of 1216 reports differ; 25 of those have a changed keycode, the rest being shift/reserved noise. The subtraction does the decoding:
 
 ```python
 # the diff prints the flag
 print(''.join(chr((x[2] - y[2]) % 256) for x, y in zip(pc, sv) if x != y and x[2] != y[2]))
 ```
 
-The decoy: the PC capture has an HTTP POST with `cmd=flag&data=TDNtMG57bjB0X3RoM19mbDRnX2gzcjN9`, which base64-decodes to `L3m0n{n0t_th3_fl4g_h3r3}` — bait.
-
-## Flag
+## The flag
 
 ```
 L3m0n{jus7_g4mesens3_br0}
 ```
+
+## What I took from it
+
+- The PC capture had a plausible flag sitting in plain HTTP. It was bait; the real channel was the keystrokes.
+- With no `tshark`, hand-parsing the pcapng blocks and USBPcap header was enough to line up the 8-byte HID reports.
+- Only 25 of 1216 reports carried a changed keycode. Filtering out the shift/reserved noise left the message.

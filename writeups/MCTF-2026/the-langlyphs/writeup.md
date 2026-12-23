@@ -10,14 +10,9 @@ flag_format: "MCTF26{...}"
 
 # The Langlyphs
 
-## Summary
+## `pdftotext` lied to me
 
-The "lost language" is a custom font. The text layer is a decoy, and the real message is glyph
-IDs whose glyph names spell the flag.
-
-## Solution
-
-### Step 1: Inspect the PDF
+The PDF comes with a "lost language" story, but the text layer is a decoy. I ran the usual first pass, and the font list was the interesting part: alongside the normal fonts there's a custom embedded one called LangLyph, Identity-H encoded. So the text layer isn't where the message lives.
 
 ```bash
 file langlyphs.pdf
@@ -27,7 +22,9 @@ pdftotext -layout langlyphs.pdf -
 qpdf --qdf --object-streams=disable langlyphs.pdf q.pdf
 ```
 
-### Step 2: Extract the content stream / embedded font
+## The content stream and the font
+
+I dumped the page content stream with pikepdf:
 
 ```python
 import pikepdf
@@ -38,7 +35,11 @@ c = pg.Contents.read_bytes() if not isinstance(pg.Contents, pikepdf.Array) \
 print(c.decode('latin1'))
 ```
 
-### Step 3: Map glyph IDs to glyph names
+Two things in there mattered. The decoy is invisible text (`3 Tr`, render mode 3) in Helvetica. The visible old-script line is 28 glyph IDs drawn in `/F1`: `1 2 3 ... D 10 11 12 10 ...`. And the font's ToUnicode map sends everything to spaces, so copy-paste is completely useless — that's why the text layer can say whatever it likes.
+
+I extracted the embedded font as `LangLyph.ttf` and read its glyph order. The glyph *names*, not their Unicode mappings, spell the message.
+
+## Glyph IDs to glyph names
 
 ```python
 from fontTools.ttLib import TTFont
@@ -50,18 +51,24 @@ print(''.join(m.get(go[c], go[c]) for c in cids))
 
 Result: `MCTF26{Kn0wl3dg3_1s_a_cur5e}`.
 
-### Step 4: Visual sanity check
+## One sanity check by eye
+
+I rendered the page just to confirm the symbols really are an invented alphabet:
 
 ```bash
 pdftoppm -r 200 -png langlyphs.pdf page
 ```
 
-The decoy is invisible text (3 Tr, render mode 3) in Helvetica; the visible old-script line is
-28 glyph IDs in `/F1` (`1 2 3 ... D 10 11 12 10 ...`). The font's ToUnicode map sends everything
-to spaces, so copy-paste is useless.
+The repeats line up with the decoded text — `3` appears twice and `_` three times in the visible glyph sequence. Good enough for me.
 
-## Flag
+## The flag
 
 ```
 MCTF26{Kn0wl3dg3_1s_a_cur5e}
 ```
+
+## What I took from it
+
+- In a PDF the text layer can lie. Check the font's glyph order and the content stream, not just `pdftotext`.
+- A ToUnicode map that outputs spaces is a deliberate wall; go after the glyph IDs instead.
+- A visual render is a cheap way to confirm a glyph-ID decode isn't nonsense.

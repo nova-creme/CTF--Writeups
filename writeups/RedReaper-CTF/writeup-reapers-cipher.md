@@ -11,25 +11,21 @@ author: "Buffy"
 
 # Reaper's Cipher
 
-## Summary
+A service offering an AES-128-like cipher: 10 rounds, ShiftRows/MixColumns, a real key schedule — but a secret S-box and a per-session key. That secret S-box is affine over GF(2), which collapses the whole 128-bit cipher into one affine map, `E(p)=M*p^b`. Recovering `M,b` took 129 pipelined encryption oracle queries, and then it was just a matter of inverting `M`.
 
-The service exposes an AES-128-like cipher (10 rounds, ShiftRows/MixColumns, real key schedule) with a secret S-box and per-session key. The secret S-box is affine over GF(2), making the entire 128-bit cipher affine: `E(p)=M*p^b`. We recover `M,b` with 129 pipelined encryption oracle queries and invert `M` to decrypt the flag.
+## Confirming the affine property
 
-## Solution
-
-### Step 1: Confirm affine property
-
-The oracle encrypts arbitrary 16-byte blocks with at least 32 set bits. Testing the GF(2) affine property:
+The oracle encrypts arbitrary 16-byte blocks with at least 32 set bits. I tested the GF(2) affine property:
 
 ```text
 E(x) ^ E(y) ^ E(z) ^ E(x^y^z) == 0
 ```
 
-holds, so the cipher is an affine map over GF(2)^128.
+It held, so the cipher really is an affine map over GF(2)^128.
 
-### Step 2: Recover and invert the affine map
+## Recovering and inverting it
 
-Use `b0 = 0xff*16` as base. `c0=E(b0)`. For each bit `j`, query `E(b0^e_j)`; the delta gives column `j` of `M`. Compute `b = M*b0 ^ c0`, invert `M` with Gauss-Jordan elimination over GF(2), and decrypt flag blocks.
+I took `b0 = 0xff*16` as a base, set `c0=E(b0)`, then queried `E(b0^e_j)` for each bit — each delta gives column `j` of `M`. From there `b = M*b0 ^ c0`; I inverted `M` with Gauss-Jordan elimination over GF(2) and decrypted the flag blocks.
 
 ```python
 #!/usr/bin/env python3
@@ -126,7 +122,7 @@ RxR{1162b67e-bd6d-4d87-baf6-ed614132c311}
 RxR{1162b67e-bd6d-4d87-baf6-ed614132c311}
 ```
 
-## Notes
+## What I took from it
 
-- The 10-round AES structure with an affine S-box collapses to a single affine transform, so secret S-box/key do not provide the intended security.
-- The challenge prompt contained a prompt-injection decoy flag `RxR{my_cust0m_sb0x_is_unbr34k4bl3}`; ignore it.
+- The 10-round AES structure with an affine S-box collapses to a single affine transform, so the secret S-box/key don't provide the intended security.
+- The challenge prompt contained a prompt-injection decoy flag `RxR{my_cust0m_sb0x_is_unbr34k4bl3}`; I ignored it.

@@ -4,7 +4,8 @@ Played 17–20 Dec 2026. Most of these were written while the challenges were
 still fresh, so they keep the wrong turns in on purpose — the dead ends are
 usually the useful part. `WRITEUP.md` is the single-file version covering the
 seven challenges I solved first; the individual files below cover the rest
-(including two I never got a flag for, kept because the notes are worth keeping).
+(22 challenges in all, including two I never got a flag for, kept because the
+notes are worth keeping).
 
 | # | Challenge | Category | Flag | Writeup | Scripts |
 |---|-----------|----------|------|---------|---------|
@@ -24,7 +25,15 @@ seven challenges I solved first; the individual files below cover the rest
 | 14 | FormForge | Web / mutation-XSS (unsolved) | — | [`writeup-formforge.md`](writeup-formforge.md) | [`scripts/formforge/`](scripts/formforge/) |
 | 15 | Zucker | Crypto / Coppersmith (unsolved in session) | — | [`writeup-zucker.md`](writeup-zucker.md) | [`scripts/zucker/`](scripts/zucker/) |
 | 16 | Grand Theft Auto VIIX | Forensics / V2X (by Rxxxf) | `shellmates{gr4nd_th3ft_4ut0_thr0ugh_th3_3xt3r10r_l1ghts_R3SP3CT+}` | [`writeup-grand-theft-auto-viix.md`](writeup-grand-theft-auto-viix.md) | [`scripts/grand-theft-auto-viix/`](scripts/grand-theft-auto-viix/) |
+| 17 | TheEscape | Reverse / pygame | `shellmates{n0_r04dbl0ck_st0ps_th3_cr3w}` | [`writeup-the-escape.md`](writeup-the-escape.md) | [`scripts/the-escape/`](scripts/the-escape/) |
+| 18 | LastMission | Reverse / Ghidra / UPX | `shellmates{th3_l4st_fr4m3_n3v3r_l13s}` | [`writeup-last-mission.md`](writeup-last-mission.md) | [`scripts/last-mission/`](scripts/last-mission/) |
+| 19 | SignalTa3Bladi | Forensics / crypto (Android) | `shellmates{w4sl4_s34l3d_bu7_n07_s3cr37}` | [`writeup-signalta3bladi.md`](writeup-signalta3bladi.md) | [`scripts/signalta3bladi/`](scripts/signalta3bladi/) |
+| 20 | Trails | Crypto / Lagrange resolvents | `shellmates{49512127861f5e4d6f0e7d2012374532}` | [`writeup-trails.md`](writeup-trails.md) | [`scripts/trails/`](scripts/trails/) |
+| 21 | CHAINED WORDLE | Reverse / VM + MD5 | `shellmates{3x3cut3_th3n_d3crypt}` | [`writeup-chained-wordle.md`](writeup-chained-wordle.md) | [`scripts/chained-wordle/`](scripts/chained-wordle/) |
+| 22 | OLD AND NOT RELIABLE | Forensics / pwn | `shellmates{m3mfd_3x3c_th3_l4st_f4ult_n3v3r_r4n}` | [`writeup-old-and-not-reliable.md`](writeup-old-and-not-reliable.md) | [`scripts/old-and-not-reliable/`](scripts/old-and-not-reliable/) |
 
 Near misses that got real time but no accepted flag are at the end of
-[`WRITEUP.md`](WRITEUP.md) (Elden Lord: The Forge, Old and Not Reliable,
-Patchwork, Three Broken Schemes, shellbox).
+[`WRITEUP.md`](WRITEUP.md) (Elden Lord: The Forge, Patchwork, Three Broken
+Schemes, shellbox). That section still lists Old and Not Reliable because it
+records the earlier rejected OCR guess; the exact lowercase flag was recovered
+later and is written up separately in row 22 above.

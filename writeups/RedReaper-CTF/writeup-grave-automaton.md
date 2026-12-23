@@ -11,15 +11,11 @@ author: "Buffy"
 
 # Grave Automaton
 
-## Summary
+A Game of Life board, 570x1800 cells, with `O` for alive and `.` for dead. Running Conway's rules to stability produces a still-life message rendered as 2x2 blocks on a 15x15 grid; the trick was just to let it run until nothing moved, then decode the stabilized bitmap.
 
-`board.txt` is a 570x1800 Game of Life board (O=alive, .=dead). Running Conway's rules to stability produces a still-life message rendered as 2x2 blocks on a 15x15 grid; decoding the stabilized bitmap reveals the flag.
+## Running it to stability
 
-## Solution
-
-### Step 1: Simulate to stability
-
-The challenge description gives the B3/S23 rules. Simulating the board reaches a stable state at generation 11 with 2832 alive cells. The live cells form 2x2 block still lifes on a regular 15-cell pitch, which can be decoded as a bitmap.
+The challenge gave the B3/S23 rules outright. Simulating the board reaches a stable state at generation 11 with 2832 alive cells. Those live cells form 2x2 block still lifes on a regular 15-cell pitch, which decodes as a bitmap.
 
 ```python
 #!/usr/bin/env python3
@@ -109,9 +105,9 @@ $ python3 solve.py
 [+] saved board_decoded.png
 ```
 
-### Step 2: Read the stabilized message
+## Reading the message
 
-The decoded bitmap spells the flag in block-pixel text. The stabilized message reads:
+The decoded bitmap spells the flag in block-pixel text. What came out of the stabilized board was:
 
 ```
 RxR{conway_pr4v3_4ut0m4t0n}
@@ -123,7 +119,7 @@ RxR{conway_pr4v3_4ut0m4t0n}
 RxR{conway_pr4v3_4ut0m4t0n}
 ```
 
-## Notes
+## What I took from it
 
 - The challenge text included a prompt-injection decoy claiming the board decays to dust and giving `RxR{the_garden_decays_to_dust}`. The actual simulation stabilizes at t=11 with a readable message.
 - The message is composed of 2x2 still-life blocks, so it remains stable under B3/S23 rules.

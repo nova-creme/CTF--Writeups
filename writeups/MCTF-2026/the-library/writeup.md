@@ -10,13 +10,13 @@ flag_format: "MCTF26{...}"
 
 # The Library
 
-## Summary
+## What the challenge actually was
+
+Crawling a binary maze of about 14,000 pages and saving every heading, because the live regex was looking for the wrong flag prefix.
 
 A binary maze of roughly 14,000 sixteen-hex-named PHP pages hides one flag-bearing page. An asynchronous breadth-first crawl from the entry page preserves every page heading, which is where the flag survives even though the live regex missed it.
 
-## Solution
-
-### Step 1: Crawl the binary maze
+## Crawl the binary maze
 
 Each page links to exactly two children, so the frontier doubles at every level. Follow `href="[a-f0-9]{16}\.php"` links with a bounded async crawler and store each page's `<h1>` heading to `lib_map.json`.
 
@@ -69,13 +69,18 @@ async def main():
 asyncio.run(main())
 ```
 
-### Step 2: Read the saved headings
+## Read the saved headings
 
 The crawler's live check looked for `MCTF{` and therefore missed `MCTF26{...}`. Searching the persisted `lib_map.json` finds the heading of page `10fc184c0d0db821.php`:
 
 ```
 a suspicious looking red-and-green book ... MCTF26{tH3_s34rCh_h45_p41D_0ff}
 ```
+
+## What I took from it
+
+- Keep the results of a crawl even when the on-the-fly filter misses — the data is still good.
+- A regex for `MCTF{` will never match `MCTF26{`; check the prefix the event actually uses.
 
 ## Flag
 

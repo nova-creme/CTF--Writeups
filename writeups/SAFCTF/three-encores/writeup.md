@@ -4,20 +4,20 @@
 - **Source:** reconstructed from `Documents/CTF-SOLNS.odt` (original solve notes)
 - **Flag:** `safctf{dadb56ae-eede-422e-87cb-744462cdfda0} (intermediate item — rejected by scoreboard)`
 
-## Objective
+From my `Documents/CTF-SOLNS.odt` notes. The task was to decrypt a collection receipt and get it to the right validation endpoint — and the memorable part of this one is that I submitted the flag to the *wrong* place first.
 
-Decrypt a collection receipt and submit it to the correct validation endpoint.
+## The flag the scoreboard wouldn't take
 
-## Solution path
+I decrypted the receipt and got a UUID-formatted flag: `safctf{dadb56ae-eede-422e-87cb-744462cdfda0}`. Naturally I pasted it into the main scoreboard, and the scoreboard rejected it because, as it turned out, it was only an intermediate item. That was a genuinely annoying few minutes — the decryption was correct and the form still said no.
 
-1. Decrypted the collection receipt to obtain a UUID-formatted flag.
-2. Submitted it to the main scoreboard, which rejected it because it was only an intermediate item.
-3. Submitted the same receipt payload directly to the challenge API validation endpoint to complete the objective.
+The fix was to stop treating the scoreboard as the finish line: I submitted the same receipt payload directly to the challenge API's validation endpoint, and that completed the objective. Same ciphertext, different door.
 
 ## Result
 
 `safctf{dadb56ae-eede-422e-87cb-744462cdfda0} (intermediate item — rejected by scoreboard)`
 
-## Key lesson
+## What I took from it
 
-Distinguish the scoreboard from the challenge validation endpoint. An intermediate-looking flag may still be the right ciphertext — just not for the main submission form.
+- The scoreboard and the challenge's validation endpoint are not the same thing.
+- An "intermediate-looking" flag can still be the right ciphertext — just not for the main submission form.
+- If a correct-looking decrypt gets rejected, check where you're submitting before you re-check the crypto.

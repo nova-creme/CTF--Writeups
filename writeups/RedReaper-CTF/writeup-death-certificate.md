@@ -11,15 +11,11 @@ author: "Buffy"
 
 # Death Certificate
 
-## Summary
+The Undertaker's "seal" looked like a 128-bit hash but it was really an affine GF(2) fingerprint. Which meant a chosen-message oracle could hand me the whole linear map, and I could then forge the seal for a DEAD certificate — exactly the one the clerk refused to stamp.
 
-The Undertaker's 128-bit seal is an affine GF(2) fingerprint (not SHA-256 as the page comment claims). The clerk oracle stamps any 29-byte certificate that does not case-insensitively declare the Reaper dead, so we recover the linear map from 233 queries and forge the seal for a DEAD certificate.
+## What the seal really was
 
-## Solution
-
-### Step 1: Identify the oracle and linearity
-
-The instance shows a filed certificate and its seal, plus a clerk endpoint that stamps arbitrary 29-byte texts except those declaring the Reaper dead. The HTML comment claims `SHA-256(key || text)` truncated to 128 bits; this is a decoy. Testing with chosen messages shows GF(2) linearity:
+The instance shows a filed certificate and its seal, plus a clerk endpoint that stamps arbitrary 29-byte texts — provided they don't case-insensitively declare the Reaper dead. The HTML comment claimed `SHA-256(key || text)` truncated to 128 bits. That was a decoy. A few chosen messages showed the GF(2) linearity instead:
 
 ```text
 seal(m1) ^ seal(m2) ^ seal(m3) ^ seal(m1^m2^m3) == 0
@@ -27,9 +23,9 @@ seal(m1) ^ seal(m2) ^ seal(m3) ^ seal(m1^m2^m3) == 0
 
 So `seal(m) = L(m) ^ c` for a linear map `L: GF(2)^232 -> GF(2)^128`.
 
-### Step 2: Recover the affine map and forge
+## Recovering the map and forging
 
-Use a safe base message `b0 = 0x42 * 29`. Query `seal(b0)` and `seal(b0 ^ e_i)` for every input bit `i` to recover column deltas, then compute the seal for `The Reaper is DEAD, and well.` and submit it.
+I used a safe base message `b0 = 0x42 * 29`, queried `seal(b0)` and `seal(b0 ^ e_i)` for every input bit to recover the column deltas, then computed the seal for `The Reaper is DEAD, and well.` and submitted it. That works out to 233 queries.
 
 ```python
 #!/usr/bin/env python3
@@ -92,7 +88,7 @@ RxR{fe95d7e0-4ddd-4eb6-b889-802126f2bc6a}
 RxR{fe95d7e0-4ddd-4eb6-b889-802126f2bc6a}
 ```
 
-## Notes
+## What I took from it
 
 - The page's HTML comment (`SHA-256(key || text) truncated to 128 bits... RxR{s34l_15_sh4_n0t_f0rg34bl3}`) is a decoy/prompt-injection; the real seal is affine over GF(2).
 - Root cause: a linear/affine MAC is forgeable with a chosen-message oracle. Use a proper PRF/MAC (HMAC-SHA256, AES-CMAC, etc.).

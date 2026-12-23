@@ -10,17 +10,17 @@ flag_format: "MCTF26{...}"
 
 # The Seer (I)
 
-## Summary
+## What the challenge actually was
+
+Replaying USB HID keyboard reports — modifiers, Caps Lock and backspaces — to recover what somebody typed and pasted.
 
 A USB HID keyboard capture records everything Šņitrams typed, including a pasted flag. Decoding the interrupt-IN keycode reports with modifier, Caps Lock and backspace handling recovers the plaintext transcript.
 
-## Solution
-
-### Step 1: Extract the HID reports
+## Extract the HID reports
 
 The capture has 956 packets: 466 are 15-byte interrupt-IN keyboard reports and 12 are SET_REPORT control transfers. In each report byte 0 holds the modifiers (`0x02` = Shift), keycode `0x39` is Caps Lock and `0x2a` is Backspace; bytes 2–7 hold pressed keycodes.
 
-### Step 2: Replay the keystrokes
+## Replay the keystrokes
 
 Map HID usage IDs to characters, apply Shift/Caps Lock, and pop the last character on Backspace. The reconstructed transcript contains Google searches, a Gmail address and password, a pasted flag and YouTube browsing. The flag is split across idle gaps in the capture.
 
@@ -57,6 +57,11 @@ def decode(reports):
 text = decode(usb_reports)
 print(re.search(r'MCTF26\{[^}]+\}', text).group(0))
 ```
+
+## What I took from it
+
+- Shift, Caps Lock and Backspace handling is where HID decoders usually go wrong.
+- The flag was split across idle gaps in the capture, so I read the whole transcript before submitting.
 
 ## Flag
 

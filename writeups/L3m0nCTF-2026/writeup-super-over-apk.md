@@ -11,23 +11,17 @@ author: "novacreme"
 
 # Super Over APK
 
-## Summary
+## Finding the real check
 
-The Android app's Java layer is a decoy; the real score check lives in `libscorecheck.so`. `nativeVerify` parses 32 hex chars into 16 bytes and runs six rounds of a custom add/rotate/xor mixing function keyed by an xorshift32 stream. Inverting the transform recovers the accepted code.
+The Java layer here is theatre. `SuperOver.smali` exposes two native methods and an obvious decoy: `verifyScore("CRICKET_WIN_2026")` always returns `false` and prints "Decoy code entered - wrong path". On success the activity prints `L3m0n{<input>}`, so the accepted 32-hex-char code is the flag body itself. The function that matters is `nativeVerify`, living in `lib/arm64-v8a/libscorecheck.so` and `lib/x86_64/libscorecheck.so`.
 
-## Solution
+## The decoy ref and the extra keystream block
 
-### Step 1: Identify the real check
+There's a `.rodata` string, `selftest=PASS ref=L3m0n{51deba...}`, that looks like a planted reference. Feeding that code to the real `nativeVerify` returns 0, so it's a decoy.
 
-`SuperOver.smali` exposes two native methods and an obvious decoy:
+The loop runs **six** rounds, while the xorshift32 stream produces 112 bytes — seven 16-byte blocks. The seventh block isn't another round; it's the comparison target (bytes 96..111 XOR the constant below). Keeping those two counts straight matters when inverting the transform.
 
-- `verifyScore("CRICKET_WIN_2026")` always returns `false` ("Decoy code entered - wrong path").
-- On success the activity prints `L3m0n{<input>}`, so the accepted 32-hex-char code is the flag body.
-- `nativeVerify` is in `lib/arm64-v8a/libscorecheck.so` and `lib/x86_64/libscorecheck.so`.
-
-The `.rodata` string `selftest=PASS ref=L3m0n{51deba...}` is a planted reference; feeding that code to the real `nativeVerify` returns 0.
-
-### Step 2: Reverse `nativeVerify`
+## How nativeVerify works
 
 The input must be exactly 32 lowercase hex chars (16 bytes). The function:
 
@@ -38,9 +32,11 @@ The input must be exactly 32 lowercase hex chars (16 bytes). The function:
    - applies `u = rol8(u,5) + t[...]` in a fixed order.
 3. Compares the final 16 bytes against keystream bytes 96..111 XORed with the 16-byte constant `7fb9f5f11a8efd69546b66fba5918c1d`.
 
-All three phases are invertible, so the accepted code is recovered by running the six rounds backwards.
+All three phases are invertible.
 
-### Step 3: Invert and recover the code
+## Inverting it
+
+Once I had the round count right, I just ran the six rounds backwards. The script:
 
 ```python
 #!/usr/bin/env python3
@@ -97,8 +93,15 @@ The script prints:
 L3m0n{be2620774c296df4d9e77647edbca07d}
 ```
 
-## Flag
+## The flag
 
 ```text
 L3m0n{be2620774c296df4d9e77647edbca07d}
 ```
+
+## What I took from it
+
+- The Java layer was decoration; the only check that mattered was inside `libscorecheck.so`.
+- The `ref=` string in `.rodata` was a decoy — feeding it to `nativeVerify` returns 0.
+- The keystream has seven 16-byte blocks but the loop has six rounds; the last block is the comparison target.
+- The transform was fully invertible, so six passes backwards handed me the code directly.

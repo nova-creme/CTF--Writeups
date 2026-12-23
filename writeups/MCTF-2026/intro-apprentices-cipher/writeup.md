@@ -10,44 +10,40 @@ flag_format: "MCTF26{...}"
 
 # [INTRO] The Apprentice's Cipher
 
-## Summary
+## Three seals, one session
 
-An interactive three-seal lesson: a Caesar shift (brute force), a Vigenère cipher
-with a leaked keyword, and a single-byte XOR broken with the known plaintext prefix
-`MCTF26{`. All three answers must be submitted in one cookie-based session.
+It's an interactive lesson with three seals in a row. The answers all had to go into one
+cookie-based session, so I kept a single `requests.Session()` for the whole thing.
 
-## Solution
+## The Caesar scroll
 
-### Step 1: Caesar
-
-Ciphertext: `DLSS ZWBU, HWWYLUAPJL. ...`. Brute-forcing the 26 shifts gives the
-plaintext at shift 7:
+The first scroll was `DLSS ZWBU, HWWYLUAPJL. ...`. I brute-forced all 26 shifts; shift 7 landed:
 
 ```
 WELL SPUN, APPRENTICE. THE ARCHMAGE LOCKS HIS NEXT SCROLL WITH THE NAME OF HIS FAMILIAR.
 ```
 
-This reveals the Vigenère keyword: the Archmage's familiar is **QUILL** (also the
-signature at the bottom of the notes).
+That's the leaked keyword — the Archmage's familiar is **QUILL**, which was also the signature
+at the bottom of the notes.
 
-### Step 2: Vigenère
+## The Vigenère scroll
 
-With key `QUILL`, decrypting `JBM XTHLWC CKHM STTYA ...` gives:
+With `QUILL` as the key, `JBM XTHLWC CKHM STTYA ...` became:
 
 ```
 THE MIRROR RUNE HIDES THE FLAG. REMEMBER, EVERY FLAG BEGINS THE SAME WAY.
 ```
 
-### Step 3: XOR
+## The XOR scroll
 
-The third scroll is hex bytes: `17 19 0e 1c 68 ...`. Since the flag starts with
-`MCTF26{`, the key is:
+Third scroll was hex bytes, `17 19 0e 1c 68 ...`. Since every flag here starts with `MCTF26{`,
+the first byte gives the key away:
 
 ```
 key = 0x17 ^ ord('M') = 0x5a
 ```
 
-XOR-ing every byte with `0x5a` yields `MCTF26{k3ys_m4tt3r_4ppr3nt1c3}`.
+XOR-ing every byte with `0x5a` gave `MCTF26{k3ys_m4tt3r_4ppr3nt1c3}`.
 
 ```python
 import requests
@@ -65,3 +61,9 @@ for answer in [
 ```
 MCTF26{k3ys_m4tt3r_4ppr3nt1c3}
 ```
+
+## What I took from it
+
+- Caesar with only 26 shifts is always worth brute-forcing first.
+- The first scroll handed me the Vigenère keyword — the stages build on each other.
+- A known prefix (`MCTF26{`) turns a repeating-XOR key into a one-line calculation.

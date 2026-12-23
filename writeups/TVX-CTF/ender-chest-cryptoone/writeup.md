@@ -4,14 +4,14 @@
 **Files:** `chall.py`, `output.txt` (inside `cryptoone.7z`).
 **Flag:** `TVX{D1dn5_F4lL_4_7h3_7r4p_7h15_t1me}` (decoy `TVX{tNt_g035_B00m_C0ngr4t5}` was rejected).
 
-## Setup
+## What the challenge gives me
 
 `chall.py` encrypts two messages with AES-CBC, key `SHA256(str(...))`:
 
 - `ender_chest = chest(FLAG, str(d))` — opens with the private scalar `d`
 - `shulker_box = chest(REALFLAG, str(Q[0]))` — opens with the x-coordinate of the public point `Q = d*G`
 
-`output.txt` gives `p, a, b, G, Q` and both ciphertexts.
+`output.txt` gives `p, a, b, G, Q` and both ciphertexts. I unpacked the 7z and read the sources:
 
 ```bash
 mkdir -p /home/claude/cryptoone/x && cd /home/claude/cryptoone && cp /mnt/user-data/uploads/163fc6b3-1794571143994_cryptoone.7z c.7z && file c.7z && python3 -I - <<'EOF'
@@ -23,11 +23,9 @@ EOF
 python3 -I -c "import py7zr; py7zr.SevenZipFile('c.7z').extractall('x')" && cat x/TVXCTFCRYPTO1/chall.py; echo; echo ------; cat x/TVXCTFCRYPTO1/output.txt
 ```
 
-## The decoy
+## The decoy that looked too easy
 
-`Q` is public, so the shulker box can be opened immediately. It decrypts to
-`TVX{tNt_g035_B00m_C0ngr4t5}`, which the platform rejected. That is the troll
-flag; the real one is in the ender chest.
+`Q` is public, so the shulker box can be opened immediately. I did that first, got `TVX{tNt_g035_B00m_C0ngr4t5}`, and the platform rejected it. That's the troll flag; the real one is in the ender chest.
 
 ```bash
 pip install --break-system-packages -q pycryptodome
@@ -46,7 +44,7 @@ EOF
 
 ## The real target
 
-The ender chest needs `d`, the discrete log of `Q` to base `G`.
+The ender chest needs `d`, the discrete log of `Q` to base `G`. I checked the points were actually on the curve and that it wasn't singular:
 
 ```python
 # both points are on the curve; curve is not singular
@@ -57,7 +55,11 @@ Q=(3869418175838450319054504785525959, 1429060253338888234770668216689896)
 print((G[1]**2-(G[0]**3+a*G[0]+b))%p==0, (Q[1]**2-(Q[0]**3+a*Q[0]+b))%p==0)
 print((4*a**3+27*b**2)%p)
 EOF
+```
 
+Then counted points with PARI (needs a bigger stack):
+
+```python
 # count points with PARI (needs a bigger stack)
 pip install --break-system-packages -q cypari
 python3 -I - <<'EOF'
@@ -95,5 +97,10 @@ print(dec(ec,str(d).encode()))
 EOF
 ```
 
-Result: `d = 2327569722739447708246377569803395` (verified: `d*G == Q`), and the
-ender chest decrypts to clean text.
+Result: `d = 2327569722739447708246377569803395` (verified: `d*G == Q`), and the ender chest decrypts to clean text.
+
+## What I took from it
+
+- A flag that decrypts with only public data is almost certainly the decoy — the rejected shulker box taught me that fast.
+- Always check the curve order before assuming "elliptic curves are unbreakable"; a smooth order makes Pohlig-Hellman trivial.
+- PARI's `elllog` saved me from implementing Pohlig-Hellman by hand once the factorization showed small primes.

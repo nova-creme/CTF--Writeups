@@ -10,21 +10,12 @@ flag_format: "MCTF26{...}"
 
 # PwnIntro
 
-## Summary
+## What the binary was doing
 
-The challenge binary (`/home/novacreme/Downloads/galaxy/pwnintro`) comes from `main.c`, which
-declares `char buf[32]` but the service reads `0x100` bytes into it via `read(STDIN, buf, 0x100)`,
-before calling `cast_spell()`. The exploit is a plain stack buffer overflow / ret2win style
-overwrite.
-
-## Solution
-
-### Step 1: Trigger the overflow
-
-Send more than 32 bytes of payload into the service input so the overflow hits the saved return
-address and redirects execution to `cast_spell`.
-
-**Challenge code (`main.c`):**
+The binary is `/home/novacreme/Downloads/galaxy/pwnintro`, built from `main.c`. It declares
+`char buf[32]` but then reads `0x100` bytes into it with `read(STDIN, buf, 0x100)` (in the source,
+`read(STDIN_FILENO, buf, 0x100);`). That's a straight stack overflow: send more than 32 bytes and
+the overflow reaches the saved return address, where I can redirect execution to `cast_spell`.
 
 ```c
 #include <stdio.h>
@@ -46,12 +37,23 @@ int main(void) {
 }
 ```
 
-### Step 2: Land the flag
+## The fake flag in the source
 
-Once execution lands in the target function, the flag is printed by the service.
+One thing to watch: the local `cast_spell` prints `MCTF26{FAKE_FLAG_FOR_TESTING}`. That's a decoy
+for local testing, not the real flag. The service prints the real one when execution lands in
+`cast_spell`.
+
+I didn't keep a separate exploit script for this one — the only code I have from it is the
+challenge's `main.c` above.
 
 ## Flag
 
 ```
 MCTF26{tH4t_was_4actU4lLy_v3rY_s1mpl3}
 ```
+
+## What I took from it
+
+- A 32-byte buffer with a `0x100`-byte `read` is about as direct an overflow as it gets.
+- It was a plain stack overflow / ret2win-style overwrite — redirect to the existing function rather than doing anything clever.
+- The flag baked into the local source was a decoy — the service had the real one.

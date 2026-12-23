@@ -10,26 +10,24 @@ flag_format: "MCTF26{...}"
 
 # ApprenticesEntryExam
 
-## Summary
+## Finding the exam
 
-A three-question smart-contract exam. Question I asks for a `private` `seal`, but private
-storage is still readable through `eth_getStorageAt`; Questions II and III only require an
-exact payment and the caller's address modulo 1000.
+`info` on the challenge manager handed me the `Setup` contract. `Setup` has a custom getter at
+selector `0x24ef2db3` that returns the actual exam address. From there it was three questions and
+a final `flag` command to the manager.
 
-## Solution
+## Question I: the "private" seal
 
-### Step 1: Locate the exam and read the private seal
+The seal is declared `private`, which sounds like it should be hidden. It isn't — `private` is
+only a Solidity visibility keyword. The value is sitting in storage slot 0 and
+`eth_getStorageAt(exam, 0)` returns it verbatim. That was the whole trick.
 
-`info` on the challenge manager gives the `Setup` contract. `Setup` exposes a custom getter
-at selector `0x24ef2db3` that returns the exam address. The `seal` variable is declared
-`private`, which only affects Solidity visibility — its value lives in storage slot 0 and
-is returned verbatim by `eth_getStorageAt(exam, 0)`.
+## Questions II and III, and the flag
 
-### Step 2: Answer all three questions and request the flag
-
-Fund a fresh EOA once with `fund <address> 1`, then call `breakSeal(seal)`,
-`payTuition()` with exactly `0.042 ether`, and `signRegister(mark)` where
-`mark = uint256(uint160(msg.sender)) % 1000`. Finally send `flag` to the manager.
+I funded one fresh EOA with `fund <address> 1`, then called `breakSeal(seal)`, `payTuition()`
+with exactly `0.042 ether`, and `signRegister(mark)` where `mark = uint256(uint160(msg.sender)) % 1000`.
+Last step was `flag` to the manager. The RPC was `http://10.240.3.103:8545`, host `10.240.3.103`,
+manager port 31337.
 
 ```python
 import re, socket, time, requests
@@ -105,3 +103,9 @@ passed: 1
 ```
 MCTF26{c9ngr4tz_0n_p4551ng_th3_f1r5t_3x4m}
 ```
+
+## What I took from it
+
+- `private` in Solidity is not a secret; storage is readable with `eth_getStorageAt`.
+- The selector `0x24ef2db3` on `Setup` was the pointer to the exam contract.
+- The payment had to be exactly `0.042 ether`, and the register mark was just my address mod 1000.

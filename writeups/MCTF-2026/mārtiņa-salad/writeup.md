@@ -10,14 +10,15 @@ flag_format: "MCTF26{...}"
 
 # Mārtiņa Salad
 
-## Summary
+## What the PNG actually was
 
-The PNG was a grid of 2×3-pixel cells, each cell being one of exactly 16 fixed patterns (10
-grayscale, 6 colored) — i.e. the image encoded a hex nibble per cell.
+`73a961f8-image.png` looked like noise, but it's a grid of 2×3-pixel cells. Each cell is one of
+exactly 16 fixed patterns — 10 grayscale and 6 colored — so every cell is really one hex nibble.
 
-## Solution
+## Pulling the nibbles out
 
-### Step 1: Inspect the image / cell structure
+The image is 793 cells by 1189 cells (each cell 2 pixels wide by 3 tall). I reshaped the array to
+line the cells up and checked which of the grayscale values appeared:
 
 ```python
 from PIL import Image
@@ -28,7 +29,8 @@ col = np.isin(cells[...,0],[1,2,3,5,6,7])
 print(col.shape, col.sum())
 ```
 
-### Step 2: Enumerate the 16 distinct cell patterns → hex digit stream
+Then I sorted the distinct cell patterns and replaced each cell with its nibble index, writing the
+result to `stream.txt`:
 
 ```python
 from PIL import Image
@@ -41,7 +43,11 @@ s = ''.join('0123456789abcdef'[idx[bytes(c)]] for c in cells)
 open('stream.txt','w').write(s)
 ```
 
-### Step 3: Brute-force the 6 letter→pattern assignments, looking for a valid WebP
+## The patterns I couldn't pin down
+
+Most of the nibble→pattern assignments were clear, but a handful weren't. I brute-forced the 6
+letter→pattern assignments, looking for a valid WebP, and kept only the permutation that decoded
+to a real image:
 
 ```python
 import itertools, io
@@ -59,11 +65,17 @@ for p in itertools.permutations('bdf'):
         print(p, 'fail')
 ```
 
-Opening the resulting `out_fdb.png` showed a wizard-and-cauldron painting with the flag
-written in green diagonally through the smoke.
+`out_fdb.png` was the one that worked. Opening it showed a wizard-and-cauldron painting with the
+flag written in green diagonally through the smoke.
 
 ## Flag
 
 ```
 MCTF26{R0m41n3_C4lm_4nd_Cap7ur3_7h4g_Fl4g}
 ```
+
+## What I took from it
+
+- A "noise" PNG can just be a container for another file, one nibble per tiny cell.
+- Sorting the distinct cell patterns was enough to enumerate the alphabet without guessing.
+- When a few assignments stayed ambiguous, brute-forcing the permutations and testing for a valid image was quicker than reasoning it out.

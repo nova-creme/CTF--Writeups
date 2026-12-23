@@ -11,21 +11,17 @@ author: "Buffy"
 
 # Gatehouse
 
-## Summary
+Integration JWTs here are signed properly with HS256, but nobody bothered to bind the `org_id` claim to the integration's actual owning org. So I could sign my own token with a secret I was allowed to read and just claim I belonged to the internal organization.
 
-Gatehouse issues integration JWTs signed with HS256 using an integration's `client_secret`, but does not bind/verify the `org_id` claim to the integration's owning organization. A Veridian member can read an integration secret, forge a token claiming `org_gatehouse_internal_01`, enumerate internal service accounts, retrieve a `vault:read` key, and read the internal vault flag.
+## Getting a signing secret
 
-## Solution
-
-### Step 1: Recon and obtain a signing secret
-
-Log in as `redx@redx.io / RedX2026!`. `/api/developer/docs` reveals integration tokens are HS256 JWTs with claims `sub, client_id, org_id, type`, signed by integration `client_secret`. As a Veridian member with `integrations:read`, fetch:
+I logged in as `redx@redx.io / RedX2026!`. `/api/developer/docs` spells out that integration tokens are HS256 JWTs with claims `sub, client_id, org_id, type`, signed by the integration's `client_secret`. As a Veridian member with `integrations:read`, I could fetch:
 
 - `GET /api/integrations/org_veridian_analytics_01/integ_veridian_github_01` -> leaks `client_secret`.
 
-### Step 2: Forge cross-tenant token and pivot to vault
+## Forging a cross-tenant token and pivoting to the vault
 
-Sign a JWT with the leaked secret but set `org_id=org_gatehouse_internal_01`. Use it as `Authorization: Bearer <token>` to list internal service accounts and fetch the service account API key, then read the internal vault with `X-Service-Account-Key`.
+I signed a JWT with that leaked secret but set `org_id=org_gatehouse_internal_01`. Used it as `Authorization: Bearer <token>` to list the internal service accounts, grabbed the one with a `vault:read` scope and its API key, then read the internal vault with `X-Service-Account-Key`:
 
 ```python
 #!/usr/bin/env python3
@@ -80,7 +76,7 @@ RxR{01bdae89-489e-4ca8-96d0-0a1b8098ca9d}
 RxR{01bdae89-489e-4ca8-96d0-0a1b8098ca9d}
 ```
 
-## Notes
+## What I took from it
 
 - Root cause: integration JWT verification checks HS256 signature but trusts attacker-controlled `org_id` claim without binding it to the integration's owning org, enabling cross-tenant authorization.
 - Impact chain: integration secret disclosure -> forged cross-tenant integration token -> internal service account key disclosure -> internal vault secret read.

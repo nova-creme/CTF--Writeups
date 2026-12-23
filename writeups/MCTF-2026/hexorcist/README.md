@@ -4,28 +4,31 @@
 - **Target:** `http://10.240.5.35:1024`
 - **Flag:** `MCTF26{1_l0v3_ch41n1ng_551_4nd_55T1}`
 
-## Summary
+The chain went through reflected SSI in a search page, a path trick that confused nginx's edge classification, and an internal Jinja2 render endpoint that handed over the flag once I had a ticket. Here's how I put it together.
 
-Nginx enables SSI on `/` and `/portal/`, while `/internal/*` is marked `internal` and guarded by a Flask `X-Edge == "external"` check. The search page reflects `q` into the HTML with no SSI/HTML sanitization (only length and CR/LF/NUL checks). By requesting `/x/../portal/search?...` with `--path-as-is`, nginx normalizes the route to `/portal/search` (SSI on, reflected input) but keeps `$request_uri` starting with `/x/`, so the `map $request_uri $edge_tag` produces an empty edge tag. SSI subrequests to `/internal/*` therefore bypass both nginx `internal` exposure and the Flask edge guard.
+## What the config told me
 
-The internal render endpoint evaluates Jinja2 in a sandbox with `docs=DocumentDesk()`. A valid ticket from `/internal/ticket` allows `docs.read(ticket, "ops/console")` to return the flag.
+From `nginx/default.conf`:
 
-## Key source observations
+- `map $request_uri $edge_tag { default ""; ~^/portal/ "external"; }`
+- `ssi on` on `/` and `/portal/`
+- `/internal/` and `/fragments/` are `internal;`
+- `proxy_set_header X-Edge $edge_tag;`
 
-- `nginx/default.conf`
-  - `map $request_uri $edge_tag { default ""; ~^/portal/ "external"; }`
-  - `ssi on` on `/` and `/portal/`
-  - `/internal/` and `/fragments/` are `internal;`
-  - `proxy_set_header X-Edge $edge_tag;`
-- `backend/app.py`
-  - `/portal/search?q=...` reflects `q` raw into HTML (filters: len>420, NUL, CR, LF)
-  - `/internal/ticket` and `/internal/render` call `guarded_internal()` which blocks when `X-Edge == external`
-  - `/internal/render?tpl=...` renders with `SandboxedEnvironment(undefined=StrictUndefined, autoescape=True).from_string(tpl).render(docs=desk)`
-  - `DocumentDesk.read(ticket, "ops/console")` returns `FLAG` for a valid ticket
+And in `backend/app.py`:
 
-## Exploit
+- `/portal/search?q=...` reflects `q` raw into HTML (filters: len>420, NUL, CR, LF)
+- `/internal/ticket` and `/internal/render` call `guarded_internal()` which blocks when `X-Edge == external`
+- `/internal/render?tpl=...` renders with `SandboxedEnvironment(undefined=StrictUndefined, autoescape=True).from_string(tpl).render(docs=desk)`
+- `DocumentDesk.read(ticket, "ops/console")` returns `FLAG` for a valid ticket
 
-### 1) Confirm SSI injection and edge-tag bypass
+The interesting mismatch: SSI was on for `/` and `/portal/`, while `/internal/*` was marked `internal` and guarded by Flask's `X-Edge == "external"` check. The edge guard keyed off the raw `$request_uri` prefix, but routing used the normalized URI. That was the crack.
+
+## Making the search page echo SSI
+
+The search page reflects `q` into the HTML with no SSI/HTML sanitization — only length and CR/LF/NUL checks. I asked for `/x/../portal/search?...` with `--path-as-is`: nginx normalized the route to `/portal/search` (SSI on, reflected input) but kept `$request_uri` starting with `/x/`, so the `map $request_uri $edge_tag` produced an empty edge tag. That let the SSI subrequests into `/internal/*`, past both the nginx `internal` exposure and the Flask edge guard.
+
+First I confirmed SSI injection by including the footer fragment:
 
 ```bash
 curl -sS --path-as-is \
@@ -33,9 +36,11 @@ curl -sS --path-as-is \
   | grep -B1 -A2 'No matches for:'
 ```
 
-Observed: injected SSI include executes and renders the footer fragment.
+The injected include executed and rendered the footer fragment. Good, the primitive worked.
 
-### 2) Get internal ticket via SSI
+## Grabbing an internal ticket
+
+Same trick, but include `/internal/ticket`:
 
 ```bash
 curl -sS --path-as-is \
@@ -43,9 +48,11 @@ curl -sS --path-as-is \
   | grep -oP 'No matches for: \K.*?(?=</p>)'
 ```
 
-Example ticket: `91359d6892b5a648da9a8664`
+That gave me a ticket, for example `91359d6892b5a648da9a8664`.
 
-### 3) Render flag through internal Jinja2 endpoint
+## Rendering the flag
+
+The internal render endpoint evaluates Jinja2 in a sandbox with `docs=DocumentDesk()`, so a valid ticket via `docs.read(ticket, "ops/console")` returns the flag. I built the SSI payload around that:
 
 ```python
 import http.client, urllib.parse, re
@@ -64,14 +71,12 @@ m = re.search(r'No matches for: (.*?)</p>', body, re.DOTALL)
 print(m.group(1) if m else body[:500])
 ```
 
-Output:
-
 ```text
 MCTF26{1_l0v3_ch41n1ng_551_4nd_55T1}
 ```
 
-## Root cause
+## What I took from it
 
-- Reflected SSI in search content.
-- Trusting `$request_uri` prefix for security-sensitive `X-Edge` classification while routing uses normalized URI.
-- Powerful internal render endpoint reachable through SSI internal subrequests once the edge guard is bypassed.
+- Reflected `q` on the search page was unsanitized for SSI, which gave me the injection point.
+- Trusting the `$request_uri` prefix for the `X-Edge` classification while routing on the normalized URI is what turned a normalized path into an auth bypass.
+- Once the edge guard was gone, the internal render endpoint plus a valid ticket was enough to read the flag.

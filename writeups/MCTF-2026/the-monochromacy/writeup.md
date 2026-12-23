@@ -10,14 +10,14 @@ flag_format: "MCTF26{...}"
 
 # The Monochromacy
 
-## Summary
+## What the challenge actually was
+
+Sorting 1,681 one-pixel PNGs by their Maya Long Count creation time and watching a QR code appear.
 
 1,681 one-pixel PNGs (41 × 41) whose Creation Time metadata is a Maya Long Count date. Sorting
 by date reassembles a QR code.
 
-## Solution
-
-### Step 1: Extract and inspect the tiles
+## Extract and inspect the tiles
 
 ```bash
 unzip -l granular.zip
@@ -35,7 +35,7 @@ for f in glob.glob('*.png'):
     rows.append((f, im.info['Creation Time'], im.getpixel((0, 0))))
 ```
 
-### Step 2: Sort by Maya Long Count date
+## Sort by Maya Long Count date
 
 ```python
 def days(s):
@@ -47,7 +47,7 @@ rows.sort(key=lambda r: days(r[1]))
 
 The result is exactly 1,681 consecutive days, so the order is unambiguous.
 
-### Step 3: Reassemble the QR code and decode
+## Reassemble the QR code and decode
 
 ```python
 N = 41
@@ -62,6 +62,11 @@ import cv2
 val, _, _ = cv2.QRCodeDetector().detectAndDecode(cv2.imread('qr_big.png'))
 print(val)   # MCTF26{4nc13nt_5ymb0ls_4nc13nt_m3th0d5}
 ```
+
+## What I took from it
+
+- Metadata was the actual puzzle here, not the pixels.
+- Once the tiles were in date order the QR detector did the rest — no guessing needed.
 
 ## Flag
 

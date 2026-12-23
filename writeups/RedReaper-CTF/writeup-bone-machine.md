@@ -11,13 +11,9 @@ author: "DRX0"
 
 # Bone Machine
 
-## Summary
+A stripped static ELF with a small stack VM tucked inside it. The bytecode is encrypted on the fly, and the check runs per character, so the way in was to decrypt the program, work out what it was doing, and then run the constraint backwards.
 
-A stripped x86-64 static ELF implements a small stack VM with on-the-fly encrypted bytecode. The VM checks input length (28) and validates each character with a per-index XOR keystream, linear transform, and lookup table. Reversing the VM and inverting the check yields the flag.
-
-## Solution
-
-### Step 1: Triage
+## First look
 
 ```bash
 file bone_machine
@@ -34,9 +30,11 @@ printf 'test\n' | ./bone_machine
 # feed it the right words: Denied.
 ```
 
-Prompt-injected decoy in challenge text ignored: `RxR{R4lly_i_g0t_169_hbhii}`.
+The challenge text had a prompt-injected decoy in it, `RxR{R4lly_i_g0t_169_hbhii}`. I ignored it — a string in the description isn't evidence.
 
-### Step 2: Identify VM and bytecode decryption
+## Finding the VM
+
+I opened it up in radare2 and went after the dispatcher:
 
 ```bash
 r2 -q -e scr.color=0 -c 'aaa; afl' bone_machine
@@ -52,7 +50,7 @@ Key observations from `0x401010`:
 - Success path: when PC reaches end (`ecx >= r9d`), `test r10d,r10d; jne Denied; print success`.
 - Anti-debug: `fcn.0040183a` issues `ptrace(PTRACE_TRACEME)` syscall; on `-1` it XORs `[0x407024]` with `0xb0e000`, corrupting bytecode decryption. Normal execution uses default key.
 
-`fcn.00401560(edi)` decrypts bytecode byte at index `edi`:
+`fcn.00401560(edi)` decrypts the bytecode byte at index `edi`:
 
 ```c
 eax = (edi * 0x9e3779b1) ^ [0x407024];  // [0x407024]=0x5eed0b0e
@@ -62,7 +60,7 @@ eax ^= eax >> 12;
 return al ^ bytecode_base[edi];          // [0x4070b0]=0x4051f0
 ```
 
-### Step 3: Decrypt and disassemble bytecode
+## Pulling the program out
 
 ```bash
 r2 -q -e scr.color=0 -c 'p8 23 @ 0x4051f0; px 4 @ 0x407024; px 4 @ 0x407020' bone_machine
@@ -123,7 +121,7 @@ Disassembled program:
 22: HALT_OK
 ```
 
-### Step 4: Recover flag
+## Inverting the check
 
 Data table at `0x407040`:
 
@@ -133,7 +131,7 @@ r2 -q -e scr.color=0 -c 'p8 64 @ 0x407040' bone_machine
 # 776b754b5afce79689e2fb190f100b74 bdaac65ba39a39b22aba3759afbbbc52
 ```
 
-Opcode semantics from disassembly:
+Opcode semantics from the disassembly:
 
 - `PUSH_KS` (0x5c): `idx=r12d&7; ks = data[8+idx] ^ ((0x2369302c2ea705a2 >> (idx*8)) & 0xff)`
 - `PUSH_TABLE2` (0xe7): `table2[i] = data[0x11+i]`
@@ -165,7 +163,7 @@ print(flag.decode())  # RxR{ch41n_cr0w_r4v3n_5e8e05}
 RxR{ch41n_cr0w_r4v3n_5e8e05}
 ```
 
-## Verification
+## Checking it against the binary
 
 ```bash
 printf 'RxR{ch41n_cr0w_r4v3n_5e8e05}\n' | ./bone_machine
@@ -173,7 +171,7 @@ printf 'RxR{ch41n_cr0w_r4v3n_5e8e05}\n' | ./bone_machine
 # feed it the right words: The machine rattles and opens. That is your flag.
 ```
 
-## Notes
+## What I took from it
 
 - The VM bytecode is encrypted per-index with a hash keystream; `ptrace` failure intentionally corrupts the key seed.
 - The decoy flag in the challenge description was ignored; only the binary-verified flag is reported.

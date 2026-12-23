@@ -11,15 +11,11 @@ author: "Buffy"
 
 # ZombieBoy DLL (DFIR Ticket)
 
-## Summary
+Given a Windows DLL by SHA256 and asked to identify it as the ZombieBoy downloader, then assemble a flag from public threat intel: the toolkit name, the PE compile timestamp, the User-Agent product, and the SMB bulletin used by later stages.
 
-A Windows DLL identified by SHA256 is the ZombieBoy downloader. Public threat intel (Hybrid Analysis, MalwareBazaar, ditekshen YARA) provides the family name origin, PE compile timestamp, the downloader User-Agent product name, and the SMB bulletin used by later stages.
+## Identifying the family
 
-## Solution
-
-### Step 1: Identify family and artifacts
-
-Pivot on the provided hash across public intel sources:
+I pivoted on the hash across the public intel sources:
 
 ```bash
 # Hybrid Analysis sample page / metadata
@@ -36,9 +32,9 @@ PY
 - ditekshen `malware.yar` rule `MALWARE_Win_ZombieBoy` matches two strings: `C:\Users\ZombieBoy\` and `RookIE/1.0`.
 - MalwareBazaar/community reporting identifies the family as ZombieBoy, named after the ZombieBoyTools toolkit. Later stages spread via EternalBlue/DoublePulsar, patched by MS17-010.
 
-### Step 2: Extract PE timestamp and assemble flag
+## Assembling the flag
 
-Hybrid Analysis metadata for the sample reports `compile_timestamp":"2017-05-09T05:59:05"` (UTC). Combine with the required format:
+Hybrid Analysis metadata for the sample reports `compile_timestamp":"2017-05-09T05:59:05"` (UTC). Combining that with the required format:
 
 - toolkit: `ZombieBoyTools`
 - compile date (UTC): `2017-05-09`
@@ -69,7 +65,7 @@ RxR{ZombieBoyTools_2017-05-09_RookIE_MS17-010}
 RxR{ZombieBoyTools_2017-05-09_RookIE_MS17-010}
 ```
 
-## Notes
+## What I took from it
 
 - Sources: Hybrid Analysis sample `815eccf206bc39d67ad9c903c823cc76c59ebb5e0e24ff1028b5242c53686a3a`, ditekshen detection `yara/malware.yar` (`MALWARE_Win_ZombieBoy`), MalwareBazaar/community reporting for ZombieBoy/ZombieBoyTools.
 - The flag field is the toolkit name (`ZombieBoyTools`), not just the family (`ZombieBoy`).

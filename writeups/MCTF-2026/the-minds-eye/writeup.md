@@ -10,15 +10,15 @@ flag_format: "MCTF26{...}"
 
 # The Mind's Eye
 
-## Summary
+## What the challenge actually was
+
+Decoding USB mouse interrupt reports back into cursor strokes, then reading the handwriting off the rendered image.
 
 USB HID **mouse** capture (`data_1_.pcapng`) — a Linux usbmon USB capture. Decoded
 15-byte interrupt-IN mouse reports into cursor strokes and rendered the handwriting
 to recover the flag: `MCTF26{m4rt1nn1A_s33r_4g3NCy}`.
 
-## Solution
-
-### Step 1: Identify the capture type
+## Identify the capture type
 
 ```python
 import struct
@@ -35,7 +35,7 @@ while off < len(d):
 Result: linktype 220 = `LINKTYPE_USB_LINUX_MMAPPED` — a Linux usbmon USB capture,
 not network traffic.
 
-### Step 2: Pull out the USB transfer payloads
+## Pull out the USB transfer payloads
 
 ```bash
 pip install scapy --break-system-packages -q
@@ -58,7 +58,7 @@ for p in pk:
 Filtering showed 5,494 Completion ('C') packets, transfer type 1 (interrupt),
 endpoint 0x83, device 2 — a USB mouse, each report 15 bytes.
 
-### Step 3: Decode the HID mouse reports
+## Decode the HID mouse reports
 
 ```python
 def s12(v):
@@ -79,7 +79,7 @@ for d in payloads:          # payloads = the 15-byte reports from step 2
 Accumulating the deltas reconstructs the absolute cursor path; keeping only the
 runs where the left button was held isolates each click-and-drag "pen stroke".
 
-### Step 4: Render it
+## Render it
 
 ```python
 import matplotlib.pyplot as plt
@@ -101,9 +101,14 @@ NCy}
 
 (plus a smiley doodle underneath, as a signature). Concatenating: `MCTF26{m4rt1nn1A_s33r_4g3NCy}`.
 
-### Step 5: Submit / verify
+## Submit / verify
 
 Flag: `MCTF26{m4rt1nn1A_s33r_4g3NCy}` — confirmed correct.
+
+## What I took from it
+
+- usbmon captures are not just keyboard challenges — mouse reports can carry handwriting.
+- Keeping only the left-button-held runs was what turned the raw cursor path into separate pen strokes.
 
 ## Flag
 

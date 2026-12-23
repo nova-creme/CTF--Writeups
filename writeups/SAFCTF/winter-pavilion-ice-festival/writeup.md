@@ -4,21 +4,18 @@
 - **Source:** reconstructed from `Documents/CTF-SOLNS.odt` (original solve notes)
 - **Flag:** `safctf{8a97f3881e4828d37406ed0953ff9573}`
 
-## Objective
+Rebuilt from `Documents/CTF-SOLNS.odt`. This was an Active Directory Group Policy challenge — the idea was to follow a chain of GPOs and permissions until I reached the privileged resource holding the flag.
 
-Follow a chain of Group Policy objects and permissions to reach the privileged resource holding the flag.
+## Following the policy chain
 
-## Solution path
-
-1. Established an initial foothold and enumerated domain Group Policy objects.
-2. Identified a writable/interesting policy rather than treating the first accessible GPO as the goal.
-3. Followed linked policies through successive privileged configurations.
-4. Reached the final resource and read the flag.
+I started with an initial foothold and enumerated the domain Group Policy objects. The thing I had to avoid was stopping at the first GPO I could touch; the first writable/interesting policy was an entry point, not the goal. I picked out the one that was actually useful and then followed its linked policies through successive privileged configurations, step by step, until the chain landed on the final resource. The flag was there to read.
 
 ## Result
 
 `safctf{8a97f3881e4828d37406ed0953ff9573}`
 
-## Key lesson
+## What I took from it
 
-GPO-chain challenges reward following links and delegated permissions step by step; the first writable policy is an entry point, not the finish line.
+- GPO-chain challenges reward following links and delegated permissions one hop at a time.
+- The first writable policy is the entry point, not the finish line — keep tracing the links.
+- Enumerate all the GPOs before committing to one; the interesting one isn't necessarily the first accessible one.

@@ -10,24 +10,11 @@ flag_format: "MCTF26{...}"
 
 # The Multi-Prime Seal
 
-## Summary
+## What task.py was doing
 
-`task.py` encrypts a flag with three related moduli — `n1 = a²·b²·c`, `n2 = a·c`, `n3 = b·a` —
-using `e = 65537`, i.e. a common-prime (RSA reuse) setup.
-
-## Solution
-
-### Step 1: Factor via shared primes
-
-Because the moduli share prime factors, `gcd` operations expose the underlying primes; the
-full factorization recovers `a`, `b` and `c`.
-
-### Step 2: Decrypt
-
-Compute the totient of `n1` (`phi = a(a-1)·b(b-1)·(c-1)`) and derive the private exponent
-`d = e⁻¹ mod phi(n1)`. Decrypt `ct1 = pow(m, e, n1)` to obtain the flag message.
-
-**Challenge code (`task.py`):**
+`task.py` encrypts the flag with three related moduli: `n1 = a²·b²·c`, `n2 = a·c`, `n3 = b·a`,
+all with `e = 65537`. That's a classic common-prime / RSA-reuse setup — the moduli share factors
+instead of being independent.
 
 ```python
 import os
@@ -57,7 +44,15 @@ print(f"{ct2 = }")
 print(f"{ct3 = }")
 ```
 
-**Decrypt:**
+## Getting the primes back
+
+Because the moduli share primes, `gcd` operations expose the underlying factors; between them the
+full factorization recovers `a`, `b` and `c`.
+
+## Decrypting ct1
+
+With the primes in hand I computed the totient of `n1`, `phi = a(a-1)·b(b-1)·(c-1)`, derived
+`d = e⁻¹ mod phi(n1)`, and decrypted `ct1 = pow(m, e, n1)`:
 
 ```python
 from Crypto.Util.number import long_to_bytes
@@ -72,3 +67,9 @@ flag = long_to_bytes(m).decode()
 ```
 MCTF26{R0ll1ng_my_0wn_crypt0_t0t13ns_fru5tr4_5un7}
 ```
+
+## What I took from it
+
+- Reusing primes across RSA moduli is fatal: `gcd` is enough to start pulling them apart.
+- The three ciphertexts weren't all needed — `ct1` under `n1` was the one carrying the flag.
+- `n1` isn't a plain `p*q` modulus, so the totient has to account for the repeated factors.

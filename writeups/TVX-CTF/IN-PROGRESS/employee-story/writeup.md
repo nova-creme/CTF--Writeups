@@ -3,13 +3,11 @@
 **Prompt:** An employee on sick leave posted a story at an establishment; identify his name, the establishment, the device used and the number of people with him. Format `TVX{Ans1,Ans2,Ans3,Ans4}`.
 **Only artifact:** a Street View-style photo of a landscaped corporate campus.
 
-## What was done
+I'm keeping this one explicitly unsolved — that's the honest state of it. Here's what I actually tried.
 
-Checked the photo for EXIF or GPS (none — it is a stripped export), ran a text
-search on the scenery (inconclusive), and produced crops for Google Lens, Bing
-Visual Search and Yandex Images. The establishment was not identified. I did not
-help trace the person's social accounts, since that means profiling a specific
-individual, and I cannot log into social platforms from the sandbox in any case.
+## What I did with the photo
+
+There was no EXIF or GPS to lean on; it's a stripped export. I ran a text search on the scenery and got nothing conclusive, then produced crops for Google Lens, Bing Visual Search and Yandex Images. The establishment still wasn't identified. I did not go after the person's social accounts — that would mean profiling a specific individual, and I can't log into social platforms from the sandbox in any case.
 
 ```bash
 mkdir -p /home/claude/osint && cp /mnt/user-data/uploads/9a732bf4-image.jpg /home/claude/osint/img.jpg && cd /home/claude/osint && python3 -I - <<'EOF'
@@ -29,4 +27,10 @@ for k,b in crops.items():
 EOF
 ```
 
-**Next step:** reverse image search on the crops, then Street View matching.
+Next step is reverse image search on those crops, then Street View matching. Until that lands I have no name, no establishment, no device and no headcount, so there's no flag to write.
+
+## What I took from it
+
+- The photo was stripped, so metadata-based OSINT was a dead end from the start.
+- Crops for the visual search engines are ready; the establishment is still the blocker.
+- I left the social-account angle alone on purpose — that's profiling a real individual, not a puzzle step.

@@ -8,9 +8,13 @@
   workstation.
 - **Flag:** `Tvx{665504d169ef04e47fb9b8f7a9b5bfbe97277dc9}`
 
+There was a staged writeup for this already, but I re-solved it from the triage
+package instead of trusting it — and ended up disassembling the PE to pin down the
+argument order. Here's how it went.
+
 ---
 
-## 1. Triage package layout
+## The triage package
 
 ```
 GhostNote/
@@ -44,7 +48,7 @@ real `Notion.exe`, runs unsigned, and beacons outbound to `104.21.52.117:8443`.
 Because it runs **as the user's own process with the user's token**, no anomalous
 cloud login ever appears — the notes left through the *endpoint*, not the account.
 
-## 2. The vault (`vault.db`)
+## The vault (`vault.db`)
 
 ```sql
 CREATE TABLE identity (name TEXT PRIMARY KEY, secret TEXT NOT NULL);
@@ -62,7 +66,7 @@ notes   : "Q3 Board Meeting" (Confidential), "Budget Review", "Travel"
 7a21d894b5d704ca1f2a4980864e52de7f958dd39f8cd32322f7c5680fd8f4bd
 ```
 
-## 3. The registry profile (`NTUSER.DAT.reg`, UTF-16LE)
+## The registry profile (`NTUSER.DAT.reg`, UTF-16LE)
 
 ```
 [HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo]
@@ -74,7 +78,7 @@ notes   : "Q3 Board Meeting" (Confidential), "Budget Review", "Travel"
 The `SessionInfo` update at `21:42:12` (per `ExecutionArtifacts.csv`) lines up
 with the implant's beacon window.
 
-## 4. Decoys
+## The decoys I had to ignore
 
 * `vpn_backup.conf` → `Token = c29tZV9mYWtlX3Rva2Vu` = **`some_fake_token`**.
 * `company-root-ca.pem` → trailing comment is Base64:
@@ -83,7 +87,7 @@ with the implant's beacon window.
   (sic — "CALPAIGN" is a typo in the challenge). Meaning: the `deviceSecret`
   from the vault is the *key*, and the registry `SyncProfile` is a *flag input*.
 
-## 5. Reversing `NotionUpdate.exe`
+## Reversing `NotionUpdate.exe`
 
 The PE has no `main` (its entry point is an infinite junk loop) but exports
 twelve symbols that document the implant's crypto:
@@ -122,7 +126,7 @@ so the candidate hosts are `notion-assets-cdn.com`,
 The vault's `serverValidation` is a **built-in oracle**: the session key derived
 against the *correct* host, tagged with `GHOSTNOTE`, must reproduce it.
 
-## 6. Solve
+## Putting it together
 
 ```python
 import base64, hashlib, sqlite3
@@ -159,7 +163,10 @@ The flag is the first 40 hex characters (20 bytes) of the final digest:
 Tvx{665504d169ef04e47fb9b8f7a9b5bfbe97277dc9}
 ```
 
-## 7. What happened
+The original solve scripts and PE sources are in `ghosty-note/reproduce/`; that
+README has the full `python3 solve.py` reproduction.
+
+## What actually happened
 
 A fake "Notion update" (`NotionUpdate.exe`, dropped in `%LOCALAPPDATA%`, parent
 `Notion.exe`, unsigned) is a **GhostNote** sync implant. It pulls the device
@@ -169,7 +176,7 @@ and exfiltrates the notes over WSS to `sync-notes-service.cloud:8443/api/v2`
 (Sysmon EID 3 → `104.21.52.117:8443`). Reusing the victim's own process and
 token is why no anomalous cloud authentication was logged.
 
-## 8. Indicators of compromise
+## Indicators of compromise
 
 ```
 Host              : CORP workstation, user john
@@ -183,3 +190,10 @@ Looted source     : %APPDATA%\Notion\vault.db (notes) + HKCU SessionInfo profile
 Registry artifact : HKCU\...\Explorer\SessionInfo\SyncProfile = GNT-0926
 Key material      : vault.db identity.deviceSecret (32-byte hash key)
 ```
+
+## What I took from it
+
+- No cloud login anomaly didn't mean no exfiltration — the implant used the user's own process and token.
+- The PEM "hint" and the backup VPN token were deliberate decoys; the real inputs were the vault secret and the registry profile.
+- Three candidate C2s were only distinguishable because the vault's `serverValidation` acted as an oracle.
+- I disassembled the exports rather than guessing the hash argument order — that's what made the chain reproducible.

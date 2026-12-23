@@ -11,15 +11,11 @@ author: "novacreme"
 
 # Ashes in the Water
 
-## Summary
+This one read more like a history question than an OSINT task. The description was a real 1892 New England vampire panic, and the flag format told me exactly what to dig up: the town, the brother's first name, and the precise exhumation date.
 
-A historical OSINT challenge describing the real-life **Mercy Brown vampire incident** (Exeter, Rhode Island, 1892) — one of the most famous New England vampire panic cases. The flag requires identifying the town, the brother's first name, and the exact date of the exhumation.
+## Matching the story to a real case
 
-## Solution
-
-### Step 1: Identify the Historical Event
-
-The challenge description maps precisely to a known historical case:
+The clues lined up too neatly with the **Mercy Brown vampire incident** (Exeter, Rhode Island, 1892) — one of the best-known New England vampire panic cases — for it to be anything else.
 
 | Clue in Challenge | Historical Detail |
 |---|---|
@@ -30,15 +26,11 @@ The challenge description maps precisely to a known historical case:
 | "Cut the heart out, burned on a nearby rock" | The folk ritual performed on Mercy Brown |
 | "Ashes stirred into water, given to the dying brother" | Administered to her brother **Edwin Brown** |
 
-Searching for `New England 1892 consumption vampire exhumation heart burned ashes water brother` immediately surfaces the **Mercy Brown** case on Wikipedia, History.com, and multiple vampire folklore databases.
+I searched for `New England 1892 consumption vampire exhumation heart burned ashes water brother` and the Mercy Brown case came straight up — Wikipedia, History.com, and a handful of vampire folklore databases.
 
-### Step 2: Extract the Three Flag Components
+## Pulling out the three pieces
 
-**Town:** The event took place in **Exeter**, Rhode Island.
-
-**Brother's first name:** The only son who drank the ashes was **Edwin** (Edwin Brown). He died two months later on May 2, 1892.
-
-**Exact date of exhumation:** A second search for `Mercy Brown exhumation exact date March 1892` confirms the bodies were dug up on **March 17, 1892** → `17031892`.
+Town: the event happened in **Exeter**, Rhode Island. The brother who drank the ashes was the only son, **Edwin** (Edwin Brown); he died two months later, on May 2, 1892. The date was the only bit that needed a second pass — I ran `Mercy Brown exhumation exact date March 1892` and got **March 17, 1892**, which is `17031892`.
 
 ```
 Town     → Exeter
@@ -51,3 +43,9 @@ Date     → 17031892  (March 17, 1892)
 ```
 RxR{Exeter_Edwin_17031892}
 ```
+
+## What I took from it
+
+- The flag format did half the work: it told me there were exactly three facts to find, so I stopped looking for anything clever.
+- Two searches were enough — one to name the event, one to pin down the exhumation date.
+- Technique-wise this was easy, but it pays to recognize a real historical case when you see one.
